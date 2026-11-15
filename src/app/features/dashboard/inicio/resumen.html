@@ -36,7 +36,7 @@
       </div>
     </div>
 
-    <button type="button" (click)="reload()" [disabled]="loading() || !config()" class="inline-flex items-center justify-center gap-2 rounded-lg bg-[#002d54] px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#004477] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#002d54] disabled:cursor-not-allowed disabled:opacity-50">
+    <button type="button" (click)="reload()" [disabled]="loading() || !config()" class="inline-flex items-center justify-center gap-2 rounded-lg bg-[#002d54] px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#004477] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#002d54] disabled:cursor-not-allowed disabled:opacity-50">
       <svg class="h-4 w-4" [class.animate-spin]="loading()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M20 7v5h-5M4 17v-5h5" />
         <path d="M6 8a7 7 0 0 1 12-2l2 6M4 12l2 6a7 7 0 0 0 12-2" />
@@ -61,7 +61,7 @@
     <!-- Tarjetas de información -->
     <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
       @for (section of sections(); track section.key) {
-        <a [routerLink]="['/dashboard', section.key]" class="group flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#002d54]/40 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#002d54]">
+        <a [routerLink]="['/dashboard', section.key]" class="group flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#002d54]/40 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#002d54]">
 
           <div class="flex items-center justify-between">
             <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-[#002d54]/5 text-[#002d54] transition-colors group-hover:bg-[#002d54]/10">
@@ -82,7 +82,7 @@
               {{ section.title }}
             </span>
 
-            <div class="mt-2 min-h-[40px]" aria-live="polite">
+            <div class="mt-2 min-h-10" aria-live="polite">
               @if (section.loading) {
                 <div class="h-9 w-16 animate-pulse rounded-md bg-slate-100" role="status" aria-label="Cargando registros"></div>
               } @else {
