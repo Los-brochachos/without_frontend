@@ -1,0 +1,306 @@
+<div class="w-full overflow-hidden bg-white text-slate-800">
+  <!-- ENCABEZADO -->
+  <section class="relative overflow-hidden bg-[#002d54] px-6 py-16 text-white sm:px-10 lg:py-24">
+
+    <!-- Imagen decorativa: el filtro se aplica solo al fondo, manteniendo el texto nítido. -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+      <img src="/images/content/fnaf_without.png" alt="" fetchpriority="high" class="h-full w-full scale-100 object-cover object-[center_42%] opacity-100 blur-[2px] saturate-100" />
+      <div class="absolute inset-0 bg-[linear-gradient(90deg,rgba(0,20,40,0.94)_0%,rgba(0,29,54,0.76)_45%,rgba(0,20,40,0.3)_100%)]"></div>
+      <div class="absolute inset-0 bg-[linear-gradient(0deg,rgba(0,20,40,0.65)_0%,transparent_10%)]"></div>
+    </div>
+
+    <div class="relative mx-auto max-w-7xl">
+
+      <nav [attr.aria-label]="'Ruta de navegación' | t" class="mb-12 flex items-center gap-2 text-sm text-blue-100/80">
+        <a routerLink="/inicio" class="transition-colors hover:text-white">{{ 'Inicio' | t }}</a>
+        <i class="bi bi-chevron-right text-xs"></i>
+        <span class="font-semibold text-white">{{ 'Contacto' | t }}</span>
+      </nav>
+
+      <div class="max-w-3xl">
+
+        <p class="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-sky-300">
+          Without Demo
+        </p>
+
+        <h1 class="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+          {{ 'Contáctenos' | t }}
+        </h1>
+
+        <p class="mt-6 max-w-2xl text-base leading-8 text-blue-100 sm:text-lg">
+          {{ 'Estamos a su disposición para atender sus consultas, brindarle información sobre nuestros productos y ayudarle a encontrar las soluciones que necesita.' | t }}
+        </p>
+
+      </div>
+
+    </div>
+
+    <div class="absolute bottom-0 left-0 h-1.5 w-full bg-[#0077cc]"></div>
+
+  </section>
+
+
+  <!-- INTRODUCCIÓN -->
+  <section class="bg-white px-6 py-16 sm:px-10 lg:py-20">
+
+    <div class="mx-auto max-w-7xl">
+
+      <div class="max-w-3xl">
+
+        <p class="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-[#0077cc]">
+          {{ 'Canales de atención' | t }}
+        </p>
+
+        <h2 class="text-3xl font-bold tracking-tight text-[#002d54] sm:text-4xl">
+          {{ '¿Cómo podemos ayudarle?' | t }}
+        </h2>
+
+        <p class="mt-5 text-base leading-8 text-slate-600">
+          {{ 'Esta es una página de demostración. Los datos de contacto y la dirección son ficticios y se muestran únicamente como ejemplo de diseño.' | t }}
+        </p>
+
+      </div>
+
+      <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+
+        <article class="group flex flex-col rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-200 hover:shadow-lg">
+          <div class="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-[#eaf4fc] text-[#0077cc] transition-colors group-hover:bg-[#0077cc] group-hover:text-white"><i class="bi bi-envelope text-2xl"></i></div>
+          <h3 class="text-lg font-bold text-[#002d54]">{{ 'Correo electrónico' | t }}</h3>
+          <a href="mailto:contacto@example.com" class="mt-3 break-all text-base font-semibold text-[#0077cc] hover:underline">contacto@example.com</a>
+          <p class="mt-4 flex-1 text-sm leading-7 text-slate-600">{{ 'Escríbanos para consultas generales. Correo ilustrativo, no corresponde a una empresa real.' | t }}</p>
+          <a href="mailto:contacto@example.com" class="mt-7 inline-flex items-center gap-2 text-sm font-bold text-[#0077cc] hover:text-[#002d54]">{{ 'Enviar correo' | t }}<i class="bi bi-arrow-right"></i></a>
+        </article>
+
+        <article class="group flex flex-col rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-200 hover:shadow-lg">
+          <div class="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-[#eaf4fc] text-[#0077cc] transition-colors group-hover:bg-[#0077cc] group-hover:text-white"><i class="bi bi-telephone text-2xl"></i></div>
+          <h3 class="text-lg font-bold text-[#002d54]">{{ 'Teléfono' | t }}</h3>
+          <p class="mt-3 text-base font-semibold text-[#0077cc]">+51 900 000 000</p>
+          <p class="mt-4 flex-1 text-sm leading-7 text-slate-600">{{ 'Número ficticio mostrado como referencia visual. No está habilitado para atención.' | t }}</p>
+          <p class="mt-7 text-xs font-semibold text-slate-400">{{ 'Solo demostración' | t }}</p>
+        </article>
+
+        <article class="group flex flex-col rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-200 hover:shadow-lg">
+          <div class="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-[#eaf4fc] text-[#0077cc] transition-colors group-hover:bg-[#0077cc] group-hover:text-white"><i class="bi bi-chat-dots text-2xl"></i></div>
+          <h3 class="text-lg font-bold text-[#002d54]">{{ 'Cotizaciones' | t }}</h3>
+          <a href="mailto:cotizaciones@example.com" class="mt-3 break-all text-base font-semibold text-[#0077cc] hover:underline">cotizaciones@example.com</a>
+          <p class="mt-4 flex-1 text-sm leading-7 text-slate-600">{{ 'Buzón de demostración para solicitudes comerciales. No envíe información real.' | t }}</p>
+          <a href="mailto:cotizaciones@example.com" class="mt-7 inline-flex items-center gap-2 text-sm font-bold text-[#0077cc] hover:text-[#002d54]">{{ 'Preparar correo' | t }}<i class="bi bi-arrow-right"></i></a>
+        </article>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- OFICINA PRINCIPAL -->
+  <section class="bg-[#f4f7fb] px-6 py-20 sm:px-10 lg:py-28">
+
+    <div class="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2 lg:gap-20">
+
+      <div>
+
+        <p class="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-[#0077cc]">
+          {{ 'Nuestra ubicación' | t }}
+        </p>
+
+        <h2 class="text-3xl font-bold tracking-tight text-[#002d54] sm:text-4xl">
+          {{ 'Oficina principal' | t }}
+        </h2>
+
+        <p class="mt-5 text-base leading-8 text-slate-600">
+          {{ 'La siguiente ubicación es inventada y se incluye únicamente para mostrar cómo se vería una oficina en esta página.' | t }}
+        </p>
+
+        <div class="mt-9 space-y-7">
+
+          <div class="flex items-start gap-4">
+
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-[#0077cc] shadow-sm">
+              <i class="bi bi-geo-alt text-xl"></i>
+            </div>
+
+            <div>
+              <h3 class="font-bold text-[#002d54]">{{ 'Dirección' | t }}</h3>
+              <p class="mt-2 text-sm leading-7 text-slate-600">
+                {{ 'Av. Horizonte Azul 1234, oficina 302 (ficticia)' | t }}<br>
+                {{ 'Lima, Perú · Dirección de ejemplo' | t }}
+              </p>
+            </div>
+
+          </div>
+
+          <div class="flex items-start gap-4">
+
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-[#0077cc] shadow-sm">
+              <i class="bi bi-clock text-xl"></i>
+            </div>
+
+            <div>
+              <h3 class="font-bold text-[#002d54]">{{ 'Horario de atención' | t }}</h3>
+              <p class="mt-2 text-sm leading-7 text-slate-600">
+                {{ 'Lunes a viernes (ejemplo)' | t }}<br>
+                9:00 a. m. a 6:00 p. m.
+              </p>
+            </div>
+
+          </div>
+
+          <div class="flex items-start gap-4">
+
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-[#0077cc] shadow-sm">
+              <i class="bi bi-exclamation-circle text-xl"></i>
+            </div>
+
+            <div>
+              <h3 class="font-bold text-[#002d54]">{{ 'Servicio de urgencias' | t }}</h3>
+              <p class="mt-2 text-sm leading-7 text-slate-600">
+                {{ 'No existe un servicio de urgencias asociado a esta página de demostración.' | t }}
+              </p>
+            </div>
+
+          </div>
+
+        </div>
+        <p class="mt-9 text-sm font-semibold text-[#0077cc]">{{ 'Ubicación ficticia: no disponible en Google Maps.' | t }}</p>
+
+      </div>
+
+      <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-200/60">
+
+        <div role="img" [attr.aria-label]="'Mapa ilustrativo: dirección ficticia sin ubicación real' | t" class="flex h-87.5 w-full flex-col items-center justify-center gap-4 bg-[#eaf4fc] px-8 text-center sm:h-107.5 lg:h-125">
+          <i class="bi bi-geo-alt-fill text-5xl text-[#0077cc]"></i>
+          <p class="text-xl font-bold text-[#002d54]">{{ 'Ubicación de demostración' | t }}</p>
+          <p class="max-w-sm text-sm leading-7 text-slate-600">{{ 'Av. Horizonte Azul 1234, oficina 302, Lima, Perú. Dirección inventada; no representa un lugar verificable.' | t }}</p>
+        </div>
+
+        <div class="flex items-center gap-3 border-t border-slate-100 px-6 py-5">
+
+          <i class="bi bi-geo-alt-fill text-lg text-[#0077cc]"></i>
+
+          <p class="text-sm font-medium text-slate-600">
+            {{ 'Lima, Perú — Ubicación ficticia' | t }}
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- COTIZACIONES -->
+  <section class="bg-white px-6 py-20 sm:px-10 lg:py-28">
+
+    <div class="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2 lg:gap-20">
+
+      <div>
+
+        <p class="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-[#0077cc]">
+          {{ 'Solicitudes comerciales' | t }}
+        </p>
+
+        <h2 class="text-3xl font-bold leading-tight tracking-tight text-[#002d54] sm:text-4xl">
+          {{ 'Solicite una cotización para su empresa' | t }}
+        </h2>
+
+        <p class="mt-6 text-base leading-8 text-slate-600">
+          {{ '¿Está buscando gases industriales, especiales, medicinales o alternativas de abastecimiento?' | t }}
+        </p>
+
+        <p class="mt-5 text-base leading-8 text-slate-600">
+          {{ 'Puede utilizar el formulario oficial de cotizaciones de Without Demo para enviar su solicitud y proporcionar información sobre los productos o soluciones que necesita.' | t }}
+        </p>
+
+        <div class="mt-8 flex flex-wrap gap-4">
+
+          <a href="mailto:cotizaciones@example.com?subject=Cotizaci%C3%B3n%20de%20demostraci%C3%B3n" class="inline-flex items-center justify-center gap-3 rounded-lg bg-[#0077cc] px-7 py-4 text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-[#005491]">
+            {{ 'Correo de ejemplo' | t }}
+            <i class="bi bi-box-arrow-up-right"></i>
+          </a>
+
+          <a routerLink="/productos" class="inline-flex items-center justify-center gap-3 rounded-lg border border-[#0077cc] bg-white px-7 py-4 text-sm font-bold text-[#0077cc] transition-colors hover:bg-sky-50">
+            {{ 'Ver productos' | t }}
+            <i class="bi bi-arrow-right"></i>
+          </a>
+
+        </div>
+
+      </div>
+
+      <div class="rounded-2xl bg-[#002d54] p-8 text-white sm:p-10 lg:p-12">
+
+        <div class="mb-8 flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10 text-sky-300">
+          <i class="bi bi-file-earmark-text text-3xl"></i>
+        </div>
+
+        <h3 class="text-2xl font-bold">
+          {{ 'Información para su solicitud' | t }}
+        </h3>
+
+        <p class="mt-4 text-sm leading-7 text-blue-100">
+          {{ 'Para facilitar la atención de su cotización, tenga a mano los datos básicos de su requerimiento.' | t }}
+        </p>
+
+        <div class="mt-8 space-y-5">
+
+          <div class="flex items-start gap-3">
+            <i class="bi bi-check-circle-fill mt-1 text-sky-300"></i>
+            <p class="text-sm leading-7 text-blue-50">{{ 'Producto o gas que necesita.' | t }}</p>
+          </div>
+
+          <div class="flex items-start gap-3">
+            <i class="bi bi-check-circle-fill mt-1 text-sky-300"></i>
+            <p class="text-sm leading-7 text-blue-50">{{ 'Cantidad o volumen aproximado.' | t }}</p>
+          </div>
+
+          <div class="flex items-start gap-3">
+            <i class="bi bi-check-circle-fill mt-1 text-sky-300"></i>
+            <p class="text-sm leading-7 text-blue-50">{{ 'Ubicación donde requiere el suministro.' | t }}</p>
+          </div>
+
+          <div class="flex items-start gap-3">
+            <i class="bi bi-check-circle-fill mt-1 text-sky-300"></i>
+            <p class="text-sm leading-7 text-blue-50">{{ 'Datos de contacto de su empresa.' | t }}</p>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- FRANJA INFORMATIVA -->
+  <section class="bg-[#eaf4fc] px-6 py-10 sm:px-10">
+
+    <div class="mx-auto flex max-w-7xl flex-col items-start gap-5 md:flex-row md:items-center">
+
+      <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white text-[#0077cc]">
+        <i class="bi bi-info-circle text-2xl"></i>
+      </div>
+
+      <div>
+        <h2 class="text-lg font-bold text-[#002d54]">
+          {{ 'Información de demostración' | t }}
+        </h2>
+        <p class="mt-2 text-sm leading-7 text-slate-600">
+          {{ 'Los datos mostrados corresponden a los canales de contacto publicados por Without Demo. Para información adicional, también puede consultar su sitio web oficial.' | t }}
+        </p>
+      </div>
+
+      <a routerLink="/inicio" class="inline-flex shrink-0 items-center gap-2 text-sm font-bold text-[#0077cc] hover:underline md:ml-auto">
+         {{ 'Volver al inicio' | t }}
+        <i class="bi bi-box-arrow-up-right"></i>
+      </a>
+
+    </div>
+
+  </section>
+
+</div>

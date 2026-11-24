@@ -1,0 +1,181 @@
+
+<section class="relative flex min-h-162.5 items-center justify-center overflow-hidden bg-[#edf2f8] px-4 py-10 sm:px-6 sm:py-12 lg:py-20">
+
+  <!-- DECORACIÓN DEL FONDO -->
+  <div class="pointer-events-none absolute -left-20 top-0 h-72 w-72 rounded-full bg-sky-200/40 blur-3xl"></div>
+  <div class="pointer-events-none absolute -bottom-20 right-0 h-72 w-72 rounded-full bg-blue-200/40 blur-3xl"></div>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <div class="relative mx-auto grid w-full max-w-5xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_12px_35px_-5px_rgba(0,45,84,0.35)] lg:grid-cols-2">
+
+    <!-- PANEL DE BIENVENIDA -->
+    <div class="relative hidden flex-col justify-between overflow-hidden bg-[#002d54] px-8 py-10 text-white lg:flex lg:min-h-142.5 lg:p-12">
+
+      <!-- DECORACIÓN -->
+      <div class="pointer-events-none absolute -right-32 top-16 h-80 w-80 rounded-full border border-white/10"></div>
+      <div class="pointer-events-none absolute -right-20 top-28 h-64 w-64 rounded-full border border-white/10"></div>
+      <div class="pointer-events-none absolute bottom-0 left-0 h-56 w-56 rounded-full bg-sky-400/10 blur-3xl"></div>
+
+      <!-- IDENTIDAD -->
+      <div class="relative z-10 flex items-center gap-3">
+        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10">
+          <i class="pi pi-shield text-xl text-sky-200"></i>
+        </div>
+
+        <div>
+          <p class="text-lg font-semibold">Portal without</p>
+          <p class="text-xs text-blue-200">{{ 'login.subtitulo' | t }}</p>
+        </div>
+      </div>
+
+      <!-- MENSAJE -->
+      <div class="relative z-10">
+
+        <span class="mb-5 inline-flex rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-medium text-blue-100">
+          {{ 'login.plataforma' | t }}
+        </span>
+
+        <h2 class="text-3xl font-bold leading-tight tracking-tight xl:text-4xl">
+          {{ 'login.bienvenido1' | t }}<br />
+          {{ 'login.bienvenido2' | t }}
+        </h2>
+
+        <p class="mt-5 max-w-sm text-sm leading-relaxed text-blue-100/80 xl:text-base">
+          {{ 'login.lema' | t }}
+        </p>
+
+        <!-- MENSAJE DE SEGURIDAD -->
+        <div class="mt-8 flex max-w-sm items-center gap-4 rounded-xl border border-white/10 bg-white/10 p-4">
+          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-sky-400/20">
+            <i class="pi pi-lock text-lg text-sky-200"></i>
+          </div>
+
+          <div>
+            <p class="text-sm font-semibold">{{ 'login.seguro' | t }}</p>
+            <p class="mt-1 text-xs text-blue-100/70">{{ 'login.seguroDescripcion' | t }}</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- PIE DEL PANEL -->
+      <p class="relative z-10 text-xs text-blue-200/60">
+        {{ 'login.derechos' | t }}
+      </p>
+
+    </div>
+
+    <!-- PANEL DEL FORMULARIO -->
+    <div class="flex min-w-0 flex-col justify-center px-5 py-9 sm:px-10 sm:py-12 lg:px-14">
+
+      <!-- TÍTULO -->
+      <div class="mb-8">
+        <h1 class="text-3xl font-bold tracking-tight text-slate-900">
+          {{ 'nav.iniciarSesion' | t }}
+        </h1>
+
+        <p class="mt-3 text-sm text-slate-500">
+          {{ 'login.instrucciones' | t }}
+        </p>
+      </div>
+
+      <!-- CONTRASEÑA ACTUALIZADA -->
+      @if (claveActualizada) {
+        <div role="status" class="mb-5 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+          <i class="pi pi-check-circle mt-0.5 text-emerald-600"></i>
+          <span>{{ 'login.claveActualizada' | t }}</span>
+        </div>
+      }
+
+      <!-- FORMULARIO -->
+      <form [formGroup]="form" (ngSubmit)="login()" class="flex flex-col gap-5">
+
+        <!-- CORREO ELECTRÓNICO -->
+        <div class="flex flex-col gap-2">
+
+          <label for="correo" class="text-sm font-semibold text-slate-700">
+            {{ 'login.correo' | t }}
+          </label>
+
+          <div class="relative">
+            <i class="pi pi-envelope pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-sm text-slate-400"></i>
+
+            <input pInputText id="correo" type="email" formControlName="correo" autocomplete="username" placeholder="correo@ejemplo.com" class="h-12! w-full! rounded-xl! border! border-slate-300! bg-white! py-0! pl-11! pr-4! text-sm! text-slate-900! shadow-none! placeholder:text-slate-400! focus:border-[#0077cc]!" />
+          </div>
+
+          @if (form.controls.correo.touched && form.controls.correo.hasError('required')) {
+            <small class="flex items-center gap-2 text-xs text-red-600">
+              <i class="pi pi-exclamation-circle"></i>
+              {{ 'login.correoObligatorio' | t }}
+            </small>
+          }
+
+          @if (form.controls.correo.touched && form.controls.correo.hasError('email')) {
+            <small class="flex items-center gap-2 text-xs text-red-600">
+              <i class="pi pi-exclamation-circle"></i>
+              {{ 'login.correoInvalido' | t }}
+            </small>
+          }
+
+        </div>
+
+        <!-- CONTRASEÑA -->
+        <div class="flex flex-col gap-2">
+
+          <label for="contraseña" class="text-sm font-semibold text-slate-700">
+            {{ 'login.clave' | t }}
+          </label>
+
+          <div class="relative">
+            <i class="pi pi-lock pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-sm text-slate-400"></i>
+
+            <input pInputPassword id="contraseña" type="password" formControlName="contraseña" autocomplete="current-password" [attr.placeholder]="'login.clavePlaceholder' | t" class="h-12! w-full! rounded-xl! border! border-slate-300! bg-white! py-0! pl-11! pr-4! text-sm! text-slate-900! shadow-none! placeholder:text-slate-400! focus:border-[#0077cc]!" />
+          </div>
+
+          @if (form.controls['contraseña'].touched && form.controls['contraseña'].hasError('required')) {
+            <small class="flex items-center gap-2 text-xs text-red-600">
+              <i class="pi pi-exclamation-circle"></i>
+              {{ 'login.claveObligatoria' | t }}
+            </small>
+          }
+
+        </div>
+
+        <!-- ERROR DE AUTENTICACIÓN -->
+        @if (errorMessage()) {
+          <div role="alert" class="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <i class="pi pi-exclamation-circle mt-0.5"></i>
+            <span>{{ errorMessage() }}</span>
+          </div>
+        }
+
+        <!-- BOTÓN INGRESAR -->
+        <button pButton type="submit" [disabled]="loading()" class="mt-2 flex! min-h-12! w-full! items-center! justify-center! gap-2! rounded-xl! border-0! bg-[#007ac3]! px-5! py-3! font-semibold! text-white! shadow-lg! shadow-sky-600/20! transition-all! hover:bg-[#0064a3]! disabled:cursor-not-allowed! disabled:opacity-60!">
+
+          @if (loading()) {
+            <i class="pi pi-spin pi-spinner"></i>
+            <span>{{ 'login.ingresando' | t }}</span>
+          } @else {
+            <span>{{ 'login.ingresar' | t }}</span>
+            <i class="pi pi-arrow-right"></i>
+          }
+
+        </button>
+
+      </form>
+
+      <!-- REGISTRO -->
+      <div class="mt-8 border-t border-slate-100 pt-6 text-center">
+        <p class="text-sm text-slate-500">
+          {{ 'login.noRegistrado' | t }}
+          <a routerLink="/register" class="ml-1 font-semibold text-[#007ac3] transition-colors hover:text-[#005491] hover:underline">
+            {{ 'login.registrate' | t }}
+          </a>
+        </p>
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
