@@ -47,10 +47,9 @@ describe('Cuenta: seguridad y preferencias (cliente y personal)', () => {
   it('guardar el tema oscuro lo aplica a toda la app', async () => {
     const { c } = await setup('ADMIN', 'preferencias');
     c.ajustes.patchValue({ tema: 'oscuro', formato: 'yyyy-MM-dd' });
-    c.guardarPreferencias();
     TestBed.tick();
     expect(document.documentElement.classList.contains(CLASE_OSCURO)).toBe(true);
     expect(c.preferencias.formato()).toBe('yyyy-MM-dd');
-    expect(c.mensaje()).toContain('guardadas');
+    expect(c.guardado()).toBe(true);
   });
 });

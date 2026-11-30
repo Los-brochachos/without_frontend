@@ -6,14 +6,16 @@ import { DASHBOARD_ROLES, seccionDe } from './dashboard-data';
 describe('Configuración de módulos por rol', () => {
   it('un módulo compartido usa la misma pantalla en todos los roles que lo tienen', async () => {
     const roles = Object.entries(DASHBOARD_ROLES).filter(([, c]) => c.sections.some(s => s.key === 'productos')).map(([rol]) => rol);
-    expect(roles.sort()).toEqual(['ADMIN', 'ANALISTA', 'CLIENTE', 'PROGRAMADOR']);
-    const pantallas = await Promise.all(['ADMIN', 'ANALISTA', 'PROGRAMADOR'].map(rol => seccionDe(rol, 'productos')!.pantalla!()));
+    expect(roles.sort()).toEqual(['ADMIN', 'ANALISTA', 'CLIENTE', 'PROGRAMADOR', 'SUPERADMIN']);
+    const pantallas = await Promise.all(roles.map(rol => seccionDe(rol, 'productos')!.pantalla!()));
     expect(new Set(pantallas.map(p => p.name)).size).toBe(1);
     expect((await seccionDe('CONDUCTOR', 'alertas')!.pantalla!()).name).toBe((await seccionDe('PROGRAMADOR', 'alertas')!.pantalla!()).name);
   });
 
-  it('Productos: ADMIN crea y lista; CLIENTE, PROGRAMADOR y ANALISTA solo listan', () => {
-    expect(seccionDe('ADMIN', 'productos')!.hijos.map(h => h.titulo)).toEqual(['Crear producto', 'Listar productos']);
+  it('Productos: ADMIN y SUPERADMIN gestionan el catálogo; los demás roles lo consultan', () => {
+    for (const rol of ['ADMIN', 'SUPERADMIN']) {
+      expect(seccionDe(rol, 'productos')!.hijos.map(h => h.titulo)).toEqual(['Crear producto', 'Listar productos', 'Editar producto']);
+    }
     expect(seccionDe('PROGRAMADOR', 'productos')!.hijos.map(h => h.titulo)).toEqual(['Listar productos']);
     expect(seccionDe('ANALISTA', 'productos')!.hijos.map(h => h.titulo)).toEqual(['Listar productos']);
     expect(seccionDe('CLIENTE', 'productos')!.hijos).toEqual([]);   // enlace directo en su menú

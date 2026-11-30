@@ -50,7 +50,11 @@ describe('Barra lateral por rol', () => {
     expect(hijos['Conductores']).toEqual(['Listar conductores → /dashboard/conductores']);
     expect(hijos['Cisternas']).toEqual(['Listar cisternas → /dashboard/cisternas']);
     expect(hijos['Productos']).toEqual(['Listar productos → /dashboard/productos']);
-    expect(hijos['Atenciones']).toEqual(['Listar atenciones → /dashboard/atenciones', 'Crear atención → /dashboard/atenciones/nueva']);
+    expect(hijos['Atenciones']).toEqual([
+      'Listar atenciones → /dashboard/atenciones',
+      'Crear atención → /dashboard/atenciones/nueva',
+      'Editar atención → /dashboard/atenciones/editar',
+    ]);
     // Módulos de otros roles no aparecen.
     expect(grupos.some(g => ['usuarios', 'clientes', 'trabajadores', 'fallas'].includes(g.key))).toBe(false);
   });

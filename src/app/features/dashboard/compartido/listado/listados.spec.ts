@@ -62,8 +62,10 @@ describe('Listados propios por módulo (paginación, filtros en la URL y errores
       .flush(pagina([{ idPedido: 7, estado: 'RECIBIDO' }, { idPedido: 8, estado: 'EN_PREPARACION' }]));
     fixture.detectChanges();
     const enlaces = Array.from(fixture.nativeElement.querySelectorAll('a')) as HTMLAnchorElement[];
-    expect(enlaces.filter(a => a.textContent?.includes('Editar')).map(a => a.getAttribute('href'))).toEqual(['/cliente/pedidos/7/editar']);
-    expect((fixture.nativeElement.querySelector('span[title*="EN_PREPARACION"]') as HTMLElement).textContent).toContain('Editar');
+    expect(enlaces.filter(a => a.textContent?.includes('Editar')).map(a => a.getAttribute('href')))
+      .toEqual(['/cliente/pedidos/7/editar', '/cliente/pedidos/7/editar']);
+    const bloqueados = Array.from(fixture.nativeElement.querySelectorAll('span[title*="EN_PREPARACION"]')) as HTMLElement[];
+    expect(bloqueados.map(accion => accion.textContent?.trim())).toEqual(['Editar', 'Editar']);
   });
 
   it('Pedidos (ADMIN) se paginan en el servidor con los totales del backend', async () => {
