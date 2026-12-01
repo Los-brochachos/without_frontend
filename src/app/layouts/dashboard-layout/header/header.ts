@@ -132,14 +132,19 @@ export class Header {
     return items;
   });
 
+  /**
+   * Cierra la sesión SIEMPRE en el navegador (token en memoria y usuario) y vuelve al login.
+   * El aviso al backend (revocar el refresh token) se intenta, pero si falla (red, servidor dormido, error 500)
+   * el usuario no queda atrapado en la sesión.
+   */
   cerrarSesion(): void {
     this.auth.logout().subscribe({
-      next: () => {
-        this.router.navigateByUrl('/login');
-      },
+      next: () => void this.router.navigateByUrl('/login'),
       error: () => {
-        console.error('No se pudo cerrar la sesión');
-      }
+        console.warn('El servidor no confirmó el cierre de sesión; se cerró solo en este navegador.');
+        this.auth.clearSession();
+        void this.router.navigateByUrl('/login');
+      },
     });
   }
 }
