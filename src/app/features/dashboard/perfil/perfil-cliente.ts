@@ -1,4 +1,5 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { FotoPerfil } from '../compartido/imagen/foto-perfil';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { InputTextModule } from 'primeng/inputtext';
@@ -8,7 +9,7 @@ import { Auth } from '../../../core/auth/auth';
 import { ClienteService } from '../../../core/services/cliente/cliente-service';
 import { ClienteResponse } from '../../../core/models/ClienteModel';
 
-@Component({ selector: 'app-perfil-cliente', imports: [ReactiveFormsModule, InputTextModule, InputMaskModule, ButtonModule], templateUrl: './perfil-cliente.html' })
+@Component({ selector: 'app-perfil-cliente', imports: [FotoPerfil, ReactiveFormsModule, InputTextModule, InputMaskModule, ButtonModule], templateUrl: './perfil-cliente.html' })
 export class PerfilCliente {
   private readonly service = inject(ClienteService);
   private readonly destroyRef = inject(DestroyRef);

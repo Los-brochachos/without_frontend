@@ -1,5 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { FotoPerfil } from '../compartido/imagen/foto-perfil';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
@@ -15,7 +16,7 @@ const LABELS: Record<string, string> = {
   nivelTecnico: 'Nivel técnico', nivelIngles: 'Nivel de inglés', turno: 'Turno',
 };
 
-@Component({ selector: 'app-perfil', imports: [CardModule, ButtonModule], templateUrl: './perfil-trabajador.html' })
+@Component({ selector: 'app-perfil', imports: [FotoPerfil, CardModule, ButtonModule], templateUrl: './perfil-trabajador.html' })
 export class Perfil {
   private readonly auth = inject(Auth);
   private readonly http = inject(HttpClient);

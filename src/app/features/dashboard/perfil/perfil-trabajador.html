@@ -12,6 +12,9 @@
     <p-button label="Actualizar datos" icon="pi pi-refresh" severity="secondary" [outlined]="true" [loading]="loading()" (onClick)="load()" />
   </div>
 
+  <!-- FOTO DE PERFIL (se guarda en WebP) -->
+  <app-foto-perfil />
+
   <!-- ERROR GENERAL -->
   @if (error()) {
     <div role="alert" class="flex items-start gap-4 rounded-2xl border border-red-200 bg-red-50 p-5">

@@ -40,6 +40,9 @@ export const routes: Routes = [
       { path: 'perfil', loadComponent: () => import('./features/dashboard/perfil/perfil-trabajador').then(m => m.Perfil) },
       // Personal: cambiar contraseña y preferencias (tema, formato de fecha). El centro de ayuda es solo del cliente por ahora.
       ...['seguridad', 'preferencias'].map(pagina => ({ path: pagina, data: { pagina }, loadComponent: opcionesCuenta })),
+      { path: 'pedidos/analitica', data: { sectionKey: 'pedidos', roles: ['ADMIN', 'ANALISTA'] }, loadComponent: () => import('./features/dashboard/analitica/analitica-pedidos').then(m => m.AnaliticaPedidosPage) },
+      { path: 'atenciones/analitica', data: { sectionKey: 'atenciones', roles: ['ADMIN', 'ANALISTA'], modulo: 'atenciones' }, loadComponent: () => import('./features/dashboard/analitica/analitica-operacion').then(m => m.AnaliticaOperacion) },
+      { path: 'fallas/analitica', data: { sectionKey: 'fallas', roles: ['ADMIN', 'ANALISTA'], modulo: 'fallas' }, loadComponent: () => import('./features/dashboard/analitica/analitica-operacion').then(m => m.AnaliticaOperacion) },
       { path: 'trabajadores/nuevo', data: { sectionKey: 'trabajadores', roles: ['ADMIN'], modoTrabajador: 'crear' }, loadComponent: () => import('./features/dashboard/trabajadores/formulario/formulario-trabajador').then(m => m.FormularioTrabajador) },
       { path: 'trabajadores/editar', data: { sectionKey: 'trabajadores', roles: ['ADMIN'] }, loadComponent: () => import('./features/dashboard/trabajadores/editar/editar-trabajador').then(m => m.EditarTrabajador) },
       { path: 'trabajadores/:id/editar', data: { sectionKey: 'trabajadores', roles: ['ADMIN'] }, loadComponent: () => import('./features/dashboard/trabajadores/editar/editar-trabajador').then(m => m.EditarTrabajador) },

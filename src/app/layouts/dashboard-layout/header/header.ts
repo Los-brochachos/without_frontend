@@ -12,6 +12,7 @@ import { MenuModule } from 'primeng/menu';
 import { RippleModule } from 'primeng/ripple';
 import { Auth } from '../../../core/auth/auth';
 import { PortalPreferencias } from '../../../core/services/portal-preferencias';
+import { urlImagen } from '../../../core/services/imagen/imagen-service';
 
 @Component({
   selector: 'app-header',
@@ -86,6 +87,7 @@ export class Header {
   readonly preferencias = inject(PortalPreferencias);
 
   readonly usuario = this.auth.usuario;
+  readonly urlImagen = urlImagen;
 
   readonly items = computed<MenuItem[]>(() => {
 

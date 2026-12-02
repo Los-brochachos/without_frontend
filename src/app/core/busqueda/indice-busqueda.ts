@@ -1,6 +1,6 @@
 // ARCHIVO GENERADO: no editar a mano. Regenerar tras cambiar textos de las páginas públicas:
 //   node scripts/generar-indice-busqueda.cjs   (desde without_frontend)
-// Contiene 222 textos en español; la búsqueda los muestra traducidos con el idioma activo.
+// Contiene 214 textos en español; la búsqueda los muestra traducidos con el idioma activo.
 import { PaginaIndice } from './busqueda';
 
 export const INDICE_BUSQUEDA: PaginaIndice[] = [
@@ -213,20 +213,13 @@ export const INDICE_BUSQUEDA: PaginaIndice[] = [
       {
         "titulo": "Gases para cada aplicación",
         "textos": [
-          "Explore nuestras principales categorías de gases y descubra cómo pueden contribuir a diferentes procesos industriales, técnicos y sanitarios.",
-          "Gases industriales",
-          "Gases utilizados en procesos de fabricación, soldadura, metalurgia, procesamiento de alimentos y múltiples aplicaciones industriales.",
-          "Oxígeno, nitrógeno, argón y dióxido de carbono",
-          "Gases especiales",
-          "Gases de alta pureza y mezclas especializadas para laboratorios, investigación, análisis y procesos que requieren precisión.",
-          "Gases de calibración, mezclas y gases de alta pureza",
-          "Gases medicinales",
-          "Soluciones de gases para aplicaciones sanitarias y procesos de atención médica que requieren calidad y seguridad.",
-          "Oxígeno medicinal y mezclas de uso médico",
-          "Hidrógeno y gases energéticos",
-          "Soluciones para aplicaciones energéticas, procesos químicos y tecnologías relacionadas con la transición energética.",
-          "Hidrógeno y soluciones para procesos energéticos",
-          "Ejemplos y aplicaciones",
+          "Conozca los gases disponibles en nuestro catálogo y solicite una cotización para su proceso industrial, técnico o sanitario.",
+          "No se pudo cargar el catálogo. Intenta nuevamente.",
+          "Reintentar",
+          "Por ahora no hay productos disponibles en el catálogo.",
+          "Tipo de gas",
+          "Unidad de medida",
+          "Solicitar cotización",
           "Gases industriales y especiales"
         ]
       },
@@ -323,7 +316,7 @@ export const INDICE_BUSQUEDA: PaginaIndice[] = [
       {
         "titulo": "¿Cómo podemos ayudarle?",
         "textos": [
-          "Esta es una página de demostración. Los datos de contacto y la dirección son ficticios y se muestran únicamente como ejemplo de diseño.",
+          "Esta es una página de demostración. El correo y el teléfono son ficticios y se muestran únicamente como ejemplo de diseño.",
           "Correo electrónico",
           "Escríbanos para consultas generales. Correo ilustrativo, no corresponde a una empresa real.",
           "Enviar correo",
@@ -339,18 +332,17 @@ export const INDICE_BUSQUEDA: PaginaIndice[] = [
       {
         "titulo": "Oficina principal",
         "textos": [
-          "La siguiente ubicación es inventada y se incluye únicamente para mostrar cómo se vería una oficina en esta página.",
+          "Encuéntranos en la Institución Educativa 5093 Antonio Raymondi, en Ventanilla, Callao.",
           "Dirección",
-          "Av. Horizonte Azul 1234, oficina 302 (ficticia)",
-          "Lima, Perú · Dirección de ejemplo",
+          "Institución Educativa 5093 Antonio Raymondi",
+          "Ventanilla, Callao, Perú",
           "Horario de atención",
           "Lunes a viernes (ejemplo)",
           "Servicio de urgencias",
           "No existe un servicio de urgencias asociado a esta página de demostración.",
-          "Ubicación ficticia: no disponible en Google Maps.",
-          "Ubicación de demostración",
-          "Av. Horizonte Azul 1234, oficina 302, Lima, Perú. Dirección inventada; no representa un lugar verificable.",
-          "Lima, Perú — Ubicación ficticia",
+          "Cómo llegar",
+          "se abre en Google Maps",
+          "Ventanilla, Callao — I.E. 5093 Antonio Raymondi",
           "Solicitudes comerciales"
         ]
       },

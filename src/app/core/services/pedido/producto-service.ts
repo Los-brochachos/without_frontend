@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiService } from '../api.service';
 import { ProductoCreateRequest, ProductoResponse } from '../../models/ProductoModel';
+import { PaginaResponse, paramsPagina } from '../../models/PaginaModel';
 
 @Injectable({ providedIn: 'root' })
 export class ProductoService {
@@ -8,6 +9,10 @@ export class ProductoService {
 
   /** Catálogo disponible (CLIENTE, PROGRAMADOR, ANALISTA, ADMIN). */
   activos() { return this.api.get<ProductoResponse[]>('productos/activos'); }
+  /** Catálogo paginado en el servidor (pagina empieza en 0). Solo ADMIN/ANALISTA pueden pedir los inactivos (todos=true). */
+  paginado(todos: boolean, pagina: number, tamanio: number, filtros: { q?: string; estado?: string } = {}) {
+    return this.api.get<PaginaResponse<ProductoResponse>>(`productos/${todos ? '' : 'activos/'}paginado?${paramsPagina(pagina, tamanio, filtros)}`);
+  }
 
   // ----- Gestión (solo ADMIN; el backend lo exige) -----
   /** Incluye inactivos. */

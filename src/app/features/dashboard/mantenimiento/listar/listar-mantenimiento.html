@@ -78,7 +78,7 @@
         </div>
 
         <div class="min-w-0">
-          <p class="text-xs font-medium text-slate-500">Costo de los registros filtrados</p>
+          <p class="text-xs font-medium text-slate-500">Costo de los registros de esta página</p>
           <p class="mt-1 wrap-break-word text-2xl font-bold tabular-nums text-[#002d54]">
             {{ costoTotal() | currency:'PEN':'S/ ' }}
           </p>
@@ -174,7 +174,7 @@
     }
 
     <!-- SIN REGISTROS -->
-    @else if (!filas().length) {
+    @else if (sinRegistros()) {
 
       <div role="status" class="flex min-h-64 flex-col items-center justify-center px-6 py-12 text-center">
 
@@ -358,7 +358,7 @@
     }
 
     <!-- PAGINACIÓN -->
-    @if (!cargando() && !error() && filas().length) {
+    @if (!cargando() && !error() && !sinRegistros()) {
 
       <div class="border-t border-slate-200 bg-slate-50">
 

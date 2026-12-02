@@ -131,7 +131,7 @@
     }
 
     <!-- SIN PEDIDOS REGISTRADOS -->
-    @else if (!filas().length) {
+    @else if (sinRegistros()) {
 
       <div role="status" class="flex min-h-64 flex-col items-center justify-center px-6 py-12 text-center">
 
@@ -281,7 +281,7 @@
     }
 
     <!-- PAGINACIÓN -->
-    @if (!cargando() && !error() && filas().length) {
+    @if (!cargando() && !error() && !sinRegistros()) {
 
       <div class="border-t border-slate-200 bg-slate-50/70">
 

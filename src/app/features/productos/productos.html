@@ -109,54 +109,64 @@
         </h2>
 
         <p class="mt-5 text-base leading-8 text-slate-600">
-          {{ 'Explore nuestras principales categorías de gases y descubra cómo pueden contribuir a diferentes procesos industriales, técnicos y sanitarios.' | t }}
+          {{ 'Conozca los gases disponibles en nuestro catálogo y solicite una cotización para su proceso industrial, técnico o sanitario.' | t }}
         </p>
 
       </div>
 
-      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+      @if (cargando()) {
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" role="status" [attr.aria-label]="'Cargando productos' | t">
+          @for (i of [1, 2, 3]; track i) {
+            <div class="h-72 animate-pulse rounded-2xl border border-slate-200 bg-white"></div>
+          }
+        </div>
+      } @else if (error()) {
+        <div role="alert" class="flex flex-col items-start gap-4 rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-800 sm:flex-row sm:items-center sm:justify-between">
+          <span><i class="pi pi-exclamation-triangle mr-2"></i>{{ 'No se pudo cargar el catálogo. Intenta nuevamente.' | t }}</span>
+          <button type="button" (click)="cargar()" class="rounded-lg border border-red-200 bg-white px-4 py-2 text-xs font-bold text-red-700 hover:bg-red-100">{{ 'Reintentar' | t }}</button>
+        </div>
+      } @else if (!productos().length) {
+        <p class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">{{ 'Por ahora no hay productos disponibles en el catálogo.' | t }}</p>
+      } @else {
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
 
-        @for (gas of gases; track gas.nombre) {
+          @for (p of productos(); track p.idProducto) {
 
-          <article class="group rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-200 hover:shadow-lg sm:p-9">
+            <article class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-sky-200 hover:shadow-lg">
 
-            <div class="flex items-start gap-5">
-
-              <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#eaf4fc] text-[#0077cc] transition-colors group-hover:bg-[#0077cc] group-hover:text-white">
-                <i [class]="gas.icono + ' text-2xl'"></i>
+              <div class="relative flex h-44 items-center justify-center overflow-hidden bg-linear-to-br from-[#f5f9fd] via-white to-sky-50">
+                @if (imagenProducto(p); as foto) {
+                  <img [src]="foto" [alt]="'Foto de ' + p.nombre" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                } @else {
+                  <div class="flex h-20 w-20 items-center justify-center rounded-2xl bg-[#eaf4fc] text-[#0077cc] transition-colors group-hover:bg-[#0077cc] group-hover:text-white">
+                    <i [class]="icono(p)" style="font-size: 2.25rem" aria-hidden="true"></i>
+                  </div>
+                }
               </div>
 
-              <div class="min-w-0">
-
-                <h3 class="text-xl font-bold text-[#002d54]">
-                  {{ gas.nombre | t }}
-                </h3>
-
-                <p class="mt-4 text-sm leading-7 text-slate-600">
-                  {{ gas.descripcion | t }}
-                </p>
-
-                <div class="mt-6 border-t border-slate-100 pt-5">
-
-                  <p class="text-xs font-bold uppercase tracking-wider text-[#0077cc]">
-                    {{ 'Ejemplos y aplicaciones' | t }}
-                  </p>
-
-                  <p class="mt-2 text-sm leading-6 text-slate-500">
-                    {{ gas.ejemplos | t }}
-                  </p>
-
-                </div>
-
+              <div class="flex flex-1 flex-col p-6 sm:p-7">
+                <h3 class="text-xl font-bold text-[#002d54]">{{ p.nombre }}</h3>
+                <dl class="mt-5 space-y-3 border-t border-slate-100 pt-5 text-sm">
+                  <div class="flex items-start justify-between gap-3">
+                    <dt class="text-xs font-bold uppercase tracking-wider text-[#0077cc]">{{ 'Tipo de gas' | t }}</dt>
+                    <dd class="text-right text-slate-600">{{ p.tipoGas }}</dd>
+                  </div>
+                  <div class="flex items-start justify-between gap-3">
+                    <dt class="text-xs font-bold uppercase tracking-wider text-[#0077cc]">{{ 'Unidad de medida' | t }}</dt>
+                    <dd class="text-right text-slate-600">{{ p.unidadMedida }}</dd>
+                  </div>
+                </dl>
+                <a routerLink="/contacto" class="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-bold text-[#0077cc] hover:text-[#002d54]">
+                  {{ 'Solicitar cotización' | t }}<i class="bi bi-arrow-right"></i>
+                </a>
               </div>
 
-            </div>
+            </article>
 
-          </article>
+          }
 
-        }
-
-      </div>
+        </div>
+      }
 
     </div>
 

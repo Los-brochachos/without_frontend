@@ -21,6 +21,12 @@ export class ListarUsuarios extends ListadoBase<UsuarioResponse> {
   readonly roles = ['SUPERADMIN', 'ADMIN', 'ANALISTA', 'PROGRAMADOR', 'CONDUCTOR', 'TECNICO', 'CLIENTE'];
   readonly estados = ['ACTIVO', 'INACTIVO'];
   readonly rol = signal('');
+  /** El filtro de rol viaja en la URL (?rol=) y lo aplica el backend. */
+  protected override readonly parametrosServidor = ['rol'];
+  constructor() {
+    super();
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(p => this.rol.set(p.get('rol') ?? ''));
+  }
   readonly esSuperadmin = this.rolActual === SUPERADMIN;
   /** ADMIN y SUPERADMIN activan / desactivan cuentas (DELETE /usuarios/{id}, PATCH /usuarios/{id}/activar). */
   readonly puedeGestionar = tieneRol(this.rolActual, 'ADMIN');
@@ -56,12 +62,12 @@ export class ListarUsuarios extends ListadoBase<UsuarioResponse> {
   readonly guardandoCorreo = signal(false);
   readonly errorCorreo = signal('');
 
-  protected fuente(): FuenteListado { return { path: 'usuarios' }; }
+  protected fuente(): FuenteListado { return { path: 'usuarios/paginado', paginado: true }; }
   protected coincide(u: UsuarioResponse, texto: string): boolean {
     return [String(u.idUsuario), u.correo].some(v => (v ?? '').toLocaleLowerCase().includes(texto));
   }
   protected override filtroExtra(u: UsuarioResponse): boolean { return !this.rol() || u.rol === this.rol(); }
-  filtrarRol(rol: string) { this.rol.set(rol); this.cambiarPagina(1); }
+  filtrarRol(rol: string) { this.navegar({ rol: rol || null, pagina: null }); }
   claseRol(rol: string): string {
     return rol === 'SUPERADMIN' ? 'bg-amber-100 text-amber-800' : rol === 'CLIENTE' ? 'bg-violet-50 text-violet-700' : rol === 'ADMIN' ? 'bg-[#002d54] text-white' : 'bg-sky-50 text-[#0077cc]';
   }

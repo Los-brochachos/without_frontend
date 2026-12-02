@@ -25,6 +25,11 @@ export class Auth {
   private readonly usuarioState = signal<UsuarioActual| null>(null);
   readonly usuario = this.usuarioState.asReadonly();
 
+  /** Actualiza la foto de perfil en memoria tras subirla o quitarla (el header la muestra al instante). */
+  actualizarFoto(fotoUrl: string | null): void {
+    this.usuarioState.update(u => u && { ...u, fotoUrl });
+  }
+
   getCsrf() {
     return this.http.get<CsrfResponse>(
       `${environment.apiUrl}/auth/csrf`,

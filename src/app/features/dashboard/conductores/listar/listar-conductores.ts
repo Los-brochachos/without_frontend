@@ -12,7 +12,7 @@ export const DIAS_AVISO_LICENCIA = 30;
 /** Conductores activos con su licencia (ADMIN, ANALISTA y PROGRAMADOR). GET /conductores/activos. */
 @Component({ selector: 'app-listar-conductores', imports: [RouterLink, InputTextModule, FechaPipe, Paginacion], templateUrl: './listar-conductores.html' })
 export class ListarConductores extends ListadoBase<ConductorResponse> {
-  protected fuente(): FuenteListado { return { path: 'conductores/activos' }; }
+  protected fuente(): FuenteListado { return { path: 'conductores/activos/paginado', paginado: true }; }
   protected coincide(c: ConductorResponse, texto: string): boolean {
     return [`${c.nombres} ${c.apellidos}`, c.dni, c.correo, c.licenciaConducir, c.categoriaLicencia]
       .some(v => (v ?? '').toLocaleLowerCase().includes(texto));

@@ -18,4 +18,6 @@ export interface UsuarioActual {
   correo: string;
   estado: string;
   rol: string;
+  /** Ruta de la foto de perfil en WebP o null. */
+  fotoUrl?: string | null;
 }

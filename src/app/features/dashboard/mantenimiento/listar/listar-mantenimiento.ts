@@ -15,7 +15,7 @@ export class ListarMantenimiento extends ListadoBase<HistorialMantenimientoRespo
   readonly costoTotal = computed(() => this.filtrados().reduce((suma, h) => suma + Number(h.costo || 0), 0));
   /** Técnico o superadmin (POST /historial no exige perfil de técnico). */
   readonly puedeRegistrar = tieneRol(this.rolActual, 'TECNICO');
-  protected fuente(): FuenteListado { return { path: 'historial' }; }
+  protected fuente(): FuenteListado { return { path: 'historial/paginado', paginado: true }; }
   protected coincide(h: HistorialMantenimientoResponse, texto: string): boolean {
     return [String(h.idHistorial), String(h.idCisterna), h.descripcion, h.resultado, h.observaciones]
       .some(v => (v ?? '').toLocaleLowerCase().includes(texto));

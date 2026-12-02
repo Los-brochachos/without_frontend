@@ -56,7 +56,7 @@
         </h2>
 
         <p class="mt-5 text-base leading-8 text-slate-600">
-          {{ 'Esta es una página de demostración. Los datos de contacto y la dirección son ficticios y se muestran únicamente como ejemplo de diseño.' | t }}
+          {{ 'Esta es una página de demostración. El correo y el teléfono son ficticios y se muestran únicamente como ejemplo de diseño.' | t }}
         </p>
 
       </div>
@@ -110,7 +110,7 @@
         </h2>
 
         <p class="mt-5 text-base leading-8 text-slate-600">
-          {{ 'La siguiente ubicación es inventada y se incluye únicamente para mostrar cómo se vería una oficina en esta página.' | t }}
+          {{ 'Encuéntranos en la Institución Educativa 5093 Antonio Raymondi, en Ventanilla, Callao.' | t }}
         </p>
 
         <div class="mt-9 space-y-7">
@@ -124,8 +124,8 @@
             <div>
               <h3 class="font-bold text-[#002d54]">{{ 'Dirección' | t }}</h3>
               <p class="mt-2 text-sm leading-7 text-slate-600">
-                {{ 'Av. Horizonte Azul 1234, oficina 302 (ficticia)' | t }}<br>
-                {{ 'Lima, Perú · Dirección de ejemplo' | t }}
+                {{ 'Institución Educativa 5093 Antonio Raymondi' | t }}<br>
+                {{ 'Ventanilla, Callao, Perú' | t }}
               </p>
             </div>
 
@@ -163,24 +163,25 @@
           </div>
 
         </div>
-        <p class="mt-9 text-sm font-semibold text-[#0077cc]">{{ 'Ubicación ficticia: no disponible en Google Maps.' | t }}</p>
+        <a href="https://www.google.com/maps/dir/?api=1&destination=-11.8857023,-77.1238634" target="_blank" rel="noopener noreferrer"
+          class="mt-9 inline-flex items-center gap-2 rounded-xl bg-[#0077cc] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#005491]">
+          <i class="bi bi-sign-turn-right"></i>{{ 'Cómo llegar' | t }}<span class="sr-only"> ({{ 'se abre en Google Maps' | t }})</span>
+        </a>
 
       </div>
 
       <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-200/60">
 
-        <div role="img" [attr.aria-label]="'Mapa ilustrativo: dirección ficticia sin ubicación real' | t" class="flex h-87.5 w-full flex-col items-center justify-center gap-4 bg-[#eaf4fc] px-8 text-center sm:h-107.5 lg:h-125">
-          <i class="bi bi-geo-alt-fill text-5xl text-[#0077cc]"></i>
-          <p class="text-xl font-bold text-[#002d54]">{{ 'Ubicación de demostración' | t }}</p>
-          <p class="max-w-sm text-sm leading-7 text-slate-600">{{ 'Av. Horizonte Azul 1234, oficina 302, Lima, Perú. Dirección inventada; no representa un lugar verificable.' | t }}</p>
-        </div>
+        <iframe src="https://www.google.com/maps?q=-11.8857023,-77.1238634&z=17&hl=es&output=embed"
+          [title]="'Mapa: Institución Educativa 5093 Antonio Raymondi, Ventanilla, Callao' | t"
+          class="block h-87.5 w-full border-0 sm:h-107.5 lg:h-125" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
 
         <div class="flex items-center gap-3 border-t border-slate-100 px-6 py-5">
 
           <i class="bi bi-geo-alt-fill text-lg text-[#0077cc]"></i>
 
           <p class="text-sm font-medium text-slate-600">
-            {{ 'Lima, Perú — Ubicación ficticia' | t }}
+            {{ 'Ventanilla, Callao — I.E. 5093 Antonio Raymondi' | t }}
           </p>
 
         </div>

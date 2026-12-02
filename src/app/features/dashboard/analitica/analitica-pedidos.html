@@ -1,0 +1,240 @@
+<section class="mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-6 px-4 py-6 text-slate-800 sm:px-6">
+
+  <!-- ENCABEZADO -->
+  <div class="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+    <div class="min-w-0">
+      <div class="mb-2 flex items-center gap-2">
+        <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0077cc]"></span>
+        <span class="text-xs font-bold uppercase tracking-widest text-[#0077cc]">Pedidos · Analítica</span>
+      </div>
+      <h1 class="text-2xl font-bold tracking-tight text-[#002d54] sm:text-3xl">Analítica de pedidos</h1>
+      <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-500">
+        Indicadores, tendencias, cuellos de botella y proyecciones calculados a partir de los pedidos y su seguimiento.
+      </p>
+    </div>
+    <div class="flex shrink-0 flex-wrap gap-2">
+      <a routerLink="/dashboard/pedidos" class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#002d54] hover:bg-sky-50">
+        <i class="pi pi-list text-xs"></i>Listar pedidos
+      </a>
+      <button type="button" (click)="exportarCsv()" [disabled]="!datos()" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#002d54] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#004477] disabled:opacity-50">
+        <i class="pi pi-download text-xs"></i>Exportar CSV
+      </button>
+    </div>
+  </div>
+
+  <app-filtro-periodo [periodoDatos]="datos()?.periodo ?? null" (cambio)="consulta.next($event)" />
+
+  @if (error()) {
+    <div role="alert" class="flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+      <i class="pi pi-exclamation-triangle mt-0.5"></i><span>{{ error() }}</span>
+    </div>
+  }
+
+  @if (cargando() && !datos()) {
+    <div role="status" class="flex min-h-64 flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+      <i class="pi pi-spin pi-spinner text-3xl text-[#0077cc]"></i>
+      <p class="text-sm font-semibold text-[#002d54]">Calculando indicadores…</p>
+    </div>
+  }
+
+  @if (datos(); as d) {
+    <div class="flex min-w-0 flex-col gap-6 transition-opacity" [class.opacity-60]="cargando()" [attr.aria-busy]="cargando()">
+
+      <app-resumen-analitica [kpis]="kpis()" [hallazgos]="d.hallazgos" />
+
+      <!-- TENDENCIA + EMBUDO/PRIORIDAD -->
+      <div class="grid min-w-0 gap-6 xl:grid-cols-3">
+        <article class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 xl:col-span-2">
+          <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-[#002d54]">Pedidos por {{ d.periodo.granularidad === 'HORA' ? 'hora' : d.periodo.granularidad === 'DIA' ? 'día' : d.periodo.granularidad === 'SEMANA' ? 'semana' : 'mes' }}</h2>
+              <p class="text-xs text-slate-500">Con proyección por regresión lineal y su rango probable.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600" aria-hidden="true">
+              <span class="inline-flex items-center gap-2"><span class="h-0.5 w-5 rounded" [style.background]="p().serie1"></span>Pedidos</span>
+              @if (hayPronostico()) {
+                <span class="inline-flex items-center gap-2"><span class="w-5 border-t-2 border-dashed" [style.border-color]="p().serie1"></span>Proyección</span>
+                <span class="inline-flex items-center gap-2"><span class="h-3 w-5 rounded-sm" [style.background]="p().serie1 + '30'"></span>Rango probable</span>
+              }
+            </div>
+          </div>
+          <app-grafico [config]="configTendencia()" [alto]="esMovil() ? 220 : 280"
+            [descripcion]="'Línea de pedidos por periodo: ' + d.tendencia.length + ' puntos' + (hayPronostico() ? ' y ' + d.pronostico.length + ' proyectados' : '')" />
+          <button type="button" (click)="alternarTabla('tendencia')" [attr.aria-expanded]="!!tablas()['tendencia']" class="mt-3 text-xs font-semibold text-[#0077cc] hover:underline">
+            <i [class]="'pi text-[10px] mr-1 ' + (tablas()['tendencia'] ? 'pi-chevron-up' : 'pi-table')"></i>{{ tablas()['tendencia'] ? 'Ocultar tabla' : 'Ver tabla' }}
+          </button>
+          @if (tablas()['tendencia']) {
+            <div class="mt-3 max-h-64 overflow-auto rounded-lg border border-slate-200">
+              <table class="w-full text-left text-xs">
+                <thead class="sticky top-0 bg-slate-50 text-slate-500"><tr><th class="px-3 py-2">Periodo</th><th class="px-3 py-2 text-right">Pedidos</th><th class="px-3 py-2 text-right">Cancelados</th><th class="px-3 py-2 text-right">Ingresos</th></tr></thead>
+                <tbody>
+                  @for (t of d.tendencia; track $index) {
+                    <tr class="border-t border-slate-100"><td class="px-3 py-1.5">{{ t.etiqueta }}</td><td class="px-3 py-1.5 text-right tabular-nums">{{ t.pedidos }}</td><td class="px-3 py-1.5 text-right tabular-nums">{{ t.cancelados }}</td><td class="px-3 py-1.5 text-right tabular-nums">{{ soles(t.ingresos) }}</td></tr>
+                  }
+                  @for (f of d.pronostico; track f.inicio) {
+                    <tr class="border-t border-slate-100 italic text-slate-500"><td class="px-3 py-1.5">{{ f.etiqueta }} (proyección)</td><td class="px-3 py-1.5 text-right tabular-nums">{{ numero(f.pedidos, 1) }}</td><td class="px-3 py-1.5 text-right" colspan="2">{{ numero(f.minimo, 1) }} – {{ numero(f.maximo, 1) }}</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </article>
+
+        <div class="flex min-w-0 flex-col gap-6">
+          <!-- EMBUDO -->
+          <article class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="titulo-embudo">
+            <h2 id="titulo-embudo" class="text-base font-bold text-[#002d54]">Embudo del pedido</h2>
+            <p class="mb-4 text-xs text-slate-500">Cuántos pedidos llegaron a cada etapa.</p>
+            <ol class="flex flex-col gap-3">
+              @for (e of embudo(); track e.nombre) {
+                <li>
+                  <div class="mb-1 flex items-baseline justify-between gap-2 text-xs">
+                    <span class="font-semibold text-slate-700">{{ e.nombre }}</span>
+                    <span class="tabular-nums text-slate-500"><strong class="text-[#002d54]">{{ numero(e.pedidos) }}</strong> · {{ numero(e.porcentaje, 0) }} %</span>
+                  </div>
+                  <div class="h-3 w-full overflow-hidden rounded-full bg-slate-100" [title]="e.nombre + ': ' + e.pedidos + ' pedidos'">
+                    <div class="h-full rounded-full transition-[width] duration-500" [style.width.%]="e.ancho" [style.background]="e.color"></div>
+                  </div>
+                  @if (e.paso !== null) { <p class="mt-1 text-[11px] text-slate-400">{{ numero(e.paso, 0) }} % pasa desde la etapa anterior</p> }
+                </li>
+              }
+            </ol>
+            <p class="mt-4 flex items-center gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
+              <i class="pi pi-times-circle text-red-600" aria-hidden="true"></i>Cancelados en el periodo: <strong class="text-slate-700">{{ numero(d.cancelados) }}</strong>
+            </p>
+          </article>
+
+          <!-- PRIORIDAD -->
+          <article class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="titulo-prioridad">
+            <h2 id="titulo-prioridad" class="text-base font-bold text-[#002d54]">Mezcla de prioridades</h2>
+            <p class="mb-4 text-xs text-slate-500">Proporción de pedidos según su prioridad.</p>
+            <div class="flex h-8 w-full gap-0.5 overflow-hidden rounded-lg" role="img"
+              [attr.aria-label]="'Prioridades: ' + (prioridades().map(x => x.nombre + ' ' + numero(x.porcentaje, 0) + '%').join(', '))">
+              @for (x of prioridades(); track x.clave) {
+                @if (x.total > 0) {
+                  <div class="flex h-full items-center justify-center text-[11px] font-bold text-white" [style.width.%]="x.porcentaje" [style.background]="x.color" [title]="x.nombre + ': ' + x.total">
+                    @if (x.porcentaje >= 12) { {{ numero(x.porcentaje, 0) }} % }
+                  </div>
+                }
+              }
+            </div>
+            <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+              @for (x of prioridades(); track x.clave) {
+                <li class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm" [style.background]="x.color"></span>{{ x.nombre }}: <strong class="tabular-nums text-slate-800">{{ x.total }}</strong> ({{ numero(x.porcentaje, 0) }} %)</li>
+              }
+            </ul>
+          </article>
+        </div>
+      </div>
+
+      <!-- INGRESOS + TIEMPOS POR ETAPA -->
+      <div class="grid min-w-0 gap-6 xl:grid-cols-2">
+        <article class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <h2 class="text-base font-bold text-[#002d54]">Ingresos por periodo</h2>
+          <p class="mb-4 text-xs text-slate-500">Importe de los pedidos no cancelados (cantidad × precio pactado).</p>
+          <app-grafico [config]="configIngresos()" [alto]="esMovil() ? 200 : 240" [descripcion]="'Barras de ingresos por periodo, total ' + soles(d.indicadores.ingresos.actual)" />
+        </article>
+
+        <article class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="titulo-tiempos">
+          <h2 id="titulo-tiempos" class="text-base font-bold text-[#002d54]">Tiempo por etapa</h2>
+          <p class="mb-4 text-xs text-slate-500">Promedio entre cambios de estado. La etapa más lenta es el cuello de botella.</p>
+          @if (tiempos().length) {
+            <ul class="flex flex-col gap-4">
+              @for (t of tiempos(); track t.etiqueta) {
+                <li>
+                  <div class="mb-1 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="font-semibold text-slate-700">{{ t.etiqueta }}</span>
+                    @if (t.cuello) {
+                      <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">
+                        <i class="pi pi-exclamation-triangle text-[10px]" aria-hidden="true"></i>Cuello de botella
+                      </span>
+                    }
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <div class="h-3 flex-1 overflow-hidden rounded-full bg-slate-100">
+                      <div class="h-full rounded-full transition-[width] duration-500" [style.width.%]="t.ancho" [style.background]="t.cuello ? p().alerta : p().serie1"></div>
+                    </div>
+                    <span class="w-20 shrink-0 text-right text-sm font-bold tabular-nums text-[#002d54]">{{ duracion(t.horasPromedio) }}</span>
+                  </div>
+                  <p class="mt-1 text-[11px] text-slate-400">Mediana {{ duracion(t.horasMediana) }} · {{ numero(t.muestras) }} pedidos medidos</p>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Aún no hay cambios de estado suficientes para medir tiempos.</p>
+          }
+        </article>
+      </div>
+
+      <app-mapa-calor [mapa]="d.mapaCalor" titulo="¿Cuándo llegan los pedidos?" unidad="pedido"
+        descripcion="Pedidos recibidos por día de la semana y hora. Ayuda a planificar turnos." />
+
+      <!-- RANKINGS -->
+      <div class="grid min-w-0 gap-6 xl:grid-cols-2">
+        <article class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <h2 class="text-base font-bold text-[#002d54]">Productos con más ingresos</h2>
+          <p class="mb-4 text-xs text-slate-500">Top {{ d.topProductos.length }} del periodo.</p>
+          @if (d.topProductos.length) {
+            <app-grafico [config]="configProductos()" [alto]="Math.max(150, d.topProductos.length * (esMovil() ? 32 : 38))" [descripcion]="'Barras horizontales de ingresos por producto'" />
+            <button type="button" (click)="alternarTabla('productos')" [attr.aria-expanded]="!!tablas()['productos']" class="mt-3 text-xs font-semibold text-[#0077cc] hover:underline">
+              <i [class]="'pi text-[10px] mr-1 ' + (tablas()['productos'] ? 'pi-chevron-up' : 'pi-table')"></i>{{ tablas()['productos'] ? 'Ocultar tabla' : 'Ver tabla' }}
+            </button>
+            @if (tablas()['productos']) {
+              <table class="mt-3 w-full text-left text-xs">
+                <thead class="text-slate-500"><tr><th class="py-1">Producto</th><th class="py-1 text-right">Cantidad</th><th class="py-1 text-right">Ingresos</th></tr></thead>
+                <tbody>
+                  @for (x of d.topProductos; track x.nombre) {
+                    <tr class="border-t border-slate-100"><td class="py-1.5">{{ x.nombre }}</td><td class="py-1.5 text-right tabular-nums">{{ numero(x.cantidad) }} {{ x.unidadMedida }}</td><td class="py-1.5 text-right tabular-nums">{{ soles(x.ingresos) }}</td></tr>
+                  }
+                </tbody>
+              </table>
+            }
+          } @else {
+            <p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Sin ventas en el periodo.</p>
+          }
+        </article>
+
+        <article class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <h2 class="text-base font-bold text-[#002d54]">Clientes principales</h2>
+          <p class="mb-4 text-xs text-slate-500">Ordenados por ingresos generados.</p>
+          @if (clientes().length) {
+            <ol class="flex flex-col gap-3 sm:hidden">
+              @for (c of clientes(); track c.razonSocial; let i = $index) {
+                <li class="rounded-xl border border-slate-100 p-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <p class="min-w-0 text-sm font-medium text-slate-700"><span class="mr-1.5 text-xs font-bold text-slate-400">{{ i + 1 }}</span>{{ c.razonSocial }}</p>
+                    <span class="shrink-0 text-sm font-bold tabular-nums text-[#002d54]">{{ soles(c.ingresos) }}</span>
+                  </div>
+                  <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full" [style.width.%]="c.ancho" [style.background]="p().serie1"></div></div>
+                  <p class="mt-1 text-[11px] text-slate-500">{{ c.pedidos }} pedido{{ c.pedidos === 1 ? '' : 's' }}</p>
+                </li>
+              }
+            </ol>
+            <div class="hidden overflow-x-auto sm:block">
+              <table class="w-full min-w-[420px] text-left text-sm">
+                <thead class="text-xs text-slate-500"><tr><th class="pb-2">Cliente</th><th class="pb-2 text-right">Pedidos</th><th class="pb-2 pl-4">Ingresos</th></tr></thead>
+                <tbody>
+                  @for (c of clientes(); track c.razonSocial; let i = $index) {
+                    <tr class="border-t border-slate-100">
+                      <td class="py-2 pr-2"><span class="mr-2 text-xs font-bold text-slate-400">{{ i + 1 }}</span><span class="font-medium text-slate-700">{{ c.razonSocial }}</span></td>
+                      <td class="py-2 text-right tabular-nums text-slate-600">{{ c.pedidos }}</td>
+                      <td class="py-2 pl-4">
+                        <div class="flex items-center gap-2">
+                          <div class="h-2 flex-1 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full" [style.width.%]="c.ancho" [style.background]="p().serie1"></div></div>
+                          <span class="w-24 shrink-0 text-right text-xs font-semibold tabular-nums text-[#002d54]">{{ soles(c.ingresos) }}</span>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Sin clientes con pedidos en el periodo.</p>
+          }
+        </article>
+      </div>
+
+    </div>
+  }
+</section>

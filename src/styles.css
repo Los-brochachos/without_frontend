@@ -389,3 +389,18 @@ html.tema-cambiando *::after {
 .resaltado-busqueda { border-radius: 4px; animation: resaltar-busqueda 2.5s ease-out; }
 .app-oscuro mark { background-color: rgb(250 204 21 / 0.25); color: #fff7d6; }
 @media (prefers-reduced-motion: reduce) { .buscador-resultados { animation: none; } }
+
+/* ===========================================================================
+   Calendario (DatePicker) en modo táctil (celular): PrimeNG lo abre con una máscara
+   pero pegado arriba a la izquierda. Se centra en la pantalla.
+   =========================================================================== */
+body:has(> .p-datepicker-mask) > .p-datepicker-panel {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%);
+  width: min(92vw, 360px);
+  min-width: 0 !important;
+  border-radius: 16px;
+  box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.35);
+}

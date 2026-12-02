@@ -13,7 +13,13 @@ import { Paginacion } from '../../compartido/listado/paginacion';
 export class ListarFallas extends ListadoBase<FallaResponse> {
   readonly estados = ['PENDIENTE', 'EN_REPARACION', 'RESUELTA'];
   /** Cuántas fallas hay en cada estado (tarjetas del encabezado). */
-  readonly resumen = computed(() => this.estados.map(e => ({ estado: e, total: this.filas().filter(f => f.estado === e).length })));
+  private readonly conteo = signal<Record<string, number>>({});
+  readonly resumen = computed(() => this.estados.map(e => ({ estado: e, total: this.conteo()[e] ?? 0 })));
+  /** El listado trae una página; el resumen por estado lo calcula el backend (GET /fallas/resumen). */
+  protected override alCargar(): void {
+    this.api.get<Record<string, number>>('fallas/resumen').pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ next: c => this.conteo.set(c), error: () => this.conteo.set({}) });
+  }
   /** Solo el técnico cambia estados y reporta fallas (PATCH /fallas/estado, POST /fallas). */
   readonly esTecnico = tieneRol(this.rolActual, 'TECNICO');
   /** Reportar asigna la falla al técnico autenticado (el SUPERADMIN tiene su propio perfil de técnico). */
@@ -36,7 +42,7 @@ export class ListarFallas extends ListadoBase<FallaResponse> {
     });
   }
 
-  protected fuente(): FuenteListado { return { path: 'fallas' }; }
+  protected fuente(): FuenteListado { return { path: 'fallas/paginado', paginado: true }; }
   protected coincide(f: FallaResponse, texto: string): boolean {
     return [String(f.idFalla), String(f.idCisterna), f.descripcion].some(v => (v ?? '').toLocaleLowerCase().includes(texto));
   }

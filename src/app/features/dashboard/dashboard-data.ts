@@ -92,6 +92,13 @@ const productosAdmin: DashboardSection = {
   ...productos, title: 'Productos',
   hijos: [{ titulo: 'Crear producto', ruta: '/dashboard/productos/nuevo', icono: 'pi pi-plus' }, listar('Listar productos', 'productos'), { titulo: 'Editar producto', ruta: '/dashboard/productos/editar', icono: 'pi pi-pencil' }],
 };
+/** ADMIN, ANALISTA y SUPERADMIN: además del listado, la Analítica de pedidos (gráficos e indicadores). */
+const pedidosAnalitica: DashboardSection = {
+  ...pedidos,
+  hijos: [listar('Listar pedidos', 'pedidos'), { titulo: 'Analítica de pedidos', ruta: '/dashboard/pedidos/analitica', icono: 'pi pi-chart-bar' }],
+};
+const atencionesAnalitica: DashboardSection = { ...atenciones, hijos: [...atenciones.hijos, { titulo: 'Analítica de atenciones', ruta: '/dashboard/atenciones/analitica', icono: 'pi pi-chart-bar' }] };
+const fallasAnalitica: DashboardSection = { ...fallas, hijos: [...fallas.hijos, { titulo: 'Analítica de fallas', ruta: '/dashboard/fallas/analitica', icono: 'pi pi-chart-bar' }] };
 const pedidosProgramador: DashboardSection = { ...pedidos, pantalla: P.pedidosProgramador };
 const atencionesProgramador: DashboardSection = {
   ...atenciones, pantalla: P.atencionesProgramador,
@@ -161,9 +168,13 @@ const areaClienteSuperadmin: DashboardSection = {
   ],
 };
 
+/** El SUPERADMIN suma la analítica a las acciones del PROGRAMADOR y del TÉCNICO. */
+const atencionesSuperadmin: DashboardSection = { ...atencionesProgramador, hijos: [...atencionesProgramador.hijos, { titulo: 'Analítica de atenciones', ruta: '/dashboard/atenciones/analitica', icono: 'pi pi-chart-bar' }] };
+const fallasSuperadmin: DashboardSection = { ...fallasTecnico, hijos: [...fallasTecnico.hijos, { titulo: 'Analítica de fallas', ruta: '/dashboard/fallas/analitica', icono: 'pi pi-chart-bar' }] };
+
 export const DASHBOARD_ROLES: Record<string, { title: string; description: string; sections: DashboardSection[] }> = {
-  ADMIN: { title: 'Administración', description: 'Resumen general de usuarios, clientes y operaciones.', sections: [trabajadores, pedidos, usuarios, clientesAdmin, atenciones, alertas, fallas, productosAdmin, cisternasAdmin, conductores, historial] },
-  ANALISTA: { title: 'Análisis de operaciones', description: 'Consulta el estado de los pedidos y los recursos del sistema.', sections: [pedidos, clientes, atenciones, alertas, fallas, productos, cisternas, conductores, usuarios, historial] },
+  ADMIN: { title: 'Administración', description: 'Resumen general de usuarios, clientes y operaciones.', sections: [trabajadores, pedidosAnalitica, usuarios, clientesAdmin, atencionesAnalitica, alertas, fallasAnalitica, productosAdmin, cisternasAdmin, conductores, historial] },
+  ANALISTA: { title: 'Análisis de operaciones', description: 'Consulta el estado de los pedidos y los recursos del sistema.', sections: [pedidosAnalitica, clientes, atencionesAnalitica, alertas, fallasAnalitica, productos, cisternas, conductores, usuarios, historial] },
   PROGRAMADOR: { title: 'Programación de operaciones', description: 'Consulta pedidos, atenciones, alertas y recursos disponibles para planificar el servicio.', sections: [pedidosProgramador, atencionesProgramador, alertas, conductores, cisternas, productos] },
   CONDUCTOR: { title: 'Operaciones de transporte', description: 'Consulta las atenciones y alertas de operación disponibles para tu rol.', sections: [atencionesConductor, alertasConductor] },
   TECNICO: { title: 'Mantenimiento', description: 'Consulta fallas, historial de mantenimiento, cisternas y atenciones.', sections: [fallasTecnico, historialTecnico, cisternas, atenciones] },
@@ -173,7 +184,7 @@ export const DASHBOARD_ROLES: Record<string, { title: string; description: strin
    * (gestión del ADMIN, atenciones del PROGRAMADOR, fallas y mantenimiento del TÉCNICO) y el área del cliente.
    * Para las acciones que exigen un perfil, la cuenta tiene sus propios perfiles ocultos (PerfilSuperadmin en el backend).
    */
-  SUPERADMIN: { title: 'Superadministración', description: 'Acceso total a todos los módulos del sistema.', sections: [trabajadores, usuarios, clientesAdmin, pedidos, atencionesProgramador, alertas, fallasTecnico, historialTecnico, productosAdmin, cisternasAdmin, conductores, areaClienteSuperadmin] },
+  SUPERADMIN: { title: 'Superadministración', description: 'Acceso total a todos los módulos del sistema.', sections: [trabajadores, usuarios, clientesAdmin, pedidosAnalitica, atencionesSuperadmin, alertas, fallasSuperadmin, historialTecnico, productosAdmin, cisternasAdmin, conductores, areaClienteSuperadmin] },
 };
 
 /** Sección de un rol (o null si el rol no la tiene → bloqueada). */

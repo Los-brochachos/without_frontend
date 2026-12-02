@@ -27,7 +27,7 @@
         <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#eaf4fc] text-[#0077cc]"><i class="pi pi-box text-xl"></i></div>
         <div>
           <h2 class="text-lg font-bold text-[#002d54]">Datos del producto</h2>
-          <p class="mt-1 text-xs text-slate-500">Todos los campos son obligatorios.</p>
+          <p class="mt-1 text-xs text-slate-500">Los campos con <span class="text-red-500">*</span> son obligatorios.</p>
         </div>
       </div>
 
@@ -53,12 +53,24 @@
           @if (campoInvalido('precioUnitario')) { <p class="mt-2 text-xs text-red-700">Mayor a 0, con hasta dos decimales.</p> }
         </div>
       </div>
+      <div class="flex items-center gap-4 border-y border-slate-100 px-6 py-6 sm:px-8">
+        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#eaf4fc] text-[#0077cc]"><i class="pi pi-image text-xl"></i></div>
+        <div>
+          <h2 class="text-lg font-bold text-[#002d54]">Foto del producto <span class="text-sm font-normal text-slate-400">(opcional)</span></h2>
+          <p class="mt-1 text-xs text-slate-500">Se muestra en el catálogo. Se sube al crear el producto.</p>
+        </div>
+      </div>
+      <div class="p-6 sm:p-8">
+        <app-selector-imagen #selector [porDefecto]="imagenDefecto()" inputId="foto-producto" etiqueta="Elegir foto del producto" alt="Vista previa de la foto del producto"
+          [subiendo]="guardando()" (elegido)="foto.set($event)" (quitado)="foto.set(null)" />
+      </div>
     </fieldset>
 
     <!-- VISTA PREVIA + GUARDAR -->
     <aside class="min-w-0 space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-6">
       <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Vista previa en el catálogo</h2>
-      <div class="rounded-xl border border-sky-100 bg-[#f5f9fd] p-4">
+      <div class="overflow-hidden rounded-xl border border-sky-100 bg-[#f5f9fd] p-4">
+        @if (selector.mostrada(); as foto) { <img [src]="foto" alt="" class="-mx-4 -mt-4 mb-4 h-36 w-[calc(100%+2rem)] max-w-none object-cover" /> }
         <p class="text-[11px] font-bold uppercase tracking-widest text-[#0077cc]">Producto del catálogo</p>
         <p class="mt-2 wrap-break-word text-lg font-bold text-[#002d54]">{{ vista().nombre || 'Nombre del producto' }}</p>
         <p class="mt-2 text-xs text-slate-600">{{ vista().tipoGas || 'Tipo de gas' }} · {{ vista().unidadMedida || 'unidad' }}</p>

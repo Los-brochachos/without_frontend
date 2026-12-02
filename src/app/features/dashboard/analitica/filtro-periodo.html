@@ -1,0 +1,76 @@
+  <!-- FILTROS -->
+  <div class="flex min-w-0 flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+    <div class="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Periodo de análisis">
+        @for (r of rangos; track r.valor) {
+          <button type="button" (click)="elegirRango(r.valor)" [attr.aria-pressed]="rango() === r.valor"
+            [class]="'rounded-full border px-4 py-2 text-xs font-bold transition-colors ' + (rango() === r.valor ? 'border-[#002d54] bg-[#002d54] text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50')">
+            @if (r.valor === 'personalizado') { <i class="pi pi-sliders-h mr-1 text-[10px]"></i> }{{ r.texto }}
+          </button>
+        }
+      </div>
+      @if (periodoDatos(); as per) {
+        <p class="text-xs text-slate-500">
+          <i class="pi pi-calendar mr-1 text-[#0077cc]"></i>{{ fecha(per.desde) }}{{ per.desde !== per.hasta ? ' – ' + fecha(per.hasta) : '' }}
+          <span class="text-slate-400">· vs. {{ fecha(per.desdeAnterior) }}{{ per.desdeAnterior !== per.hastaAnterior ? ' – ' + fecha(per.hastaAnterior) : '' }}</span>
+        </p>
+      }
+    </div>
+
+    <!-- PERSONALIZADO: el campo cambia de título y de control según el periodo -->
+    @if (rango() === 'personalizado') {
+      <div class="grid min-w-0 gap-4 border-t border-slate-100 pt-4 sm:grid-cols-2">
+        <div class="flex min-w-0 flex-col">
+          @switch (periodo()) {
+            @case ('DIA') {
+              <label for="filtro-dia" class="mb-2 text-xs font-bold uppercase tracking-wider text-slate-600">{{ tituloCampo() }}</label>
+              <p-datepicker inputId="filtro-dia" [ngModel]="dia()" (ngModelChange)="dia.set($event); aplicarPeriodo()"
+                dateFormat="dd/mm/yy" [maxDate]="hoyFecha" [showIcon]="true" [readonlyInput]="true" [fluid]="true" [touchUI]="esMovil()" appendTo="body"
+                inputStyleClass="h-12! rounded-l-xl! text-sm!" styleClass="w-full" />
+            }
+            @case ('SEMANA') {
+              <label for="filtro-semana" class="mb-2 text-xs font-bold uppercase tracking-wider text-slate-600">{{ tituloCampo() }}</label>
+              <select id="filtro-semana" [value]="semana()" (change)="semana.set($any($event.target).value); aplicarPeriodo()"
+                class="h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-800 focus:border-[#0077cc] focus:outline-none">
+                @for (s of semanas; track s.valor) { <option [value]="s.valor" [selected]="semana() === s.valor">{{ s.texto }}</option> }
+              </select>
+            }
+            @case ('MES') {
+              <label for="filtro-mes" class="mb-2 text-xs font-bold uppercase tracking-wider text-slate-600">{{ tituloCampo() }}</label>
+              <p-datepicker inputId="filtro-mes" [ngModel]="mes()" (ngModelChange)="mes.set($event); aplicarPeriodo()"
+                view="month" dateFormat="mm/yy" [maxDate]="hoyFecha" [showIcon]="true" [readonlyInput]="true" [fluid]="true" [touchUI]="esMovil()" appendTo="body"
+                inputStyleClass="h-12! rounded-l-xl! text-sm!" styleClass="w-full" />
+            }
+            @case ('ANIO') {
+              <label for="filtro-anio" class="mb-2 text-xs font-bold uppercase tracking-wider text-slate-600">{{ tituloCampo() }}</label>
+              <select id="filtro-anio" [value]="anio()" (change)="anio.set(+$any($event.target).value); aplicarPeriodo()"
+                class="h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-800 focus:border-[#0077cc] focus:outline-none">
+                @for (a of anios; track a) { <option [value]="a" [selected]="anio() === a">{{ a }}</option> }
+              </select>
+            }
+            @case ('RANGO') {
+              <span class="mb-2 text-xs font-bold uppercase tracking-wider text-slate-600">{{ tituloCampo() }}</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="sr-only" for="filtro-desde">Desde</label>
+                <input id="filtro-desde" type="date" [value]="desde()" [max]="hasta()" (change)="desde.set($any($event.target).value)"
+                  class="h-12 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-800" />
+                <span class="text-xs text-slate-400">a</span>
+                <label class="sr-only" for="filtro-hasta">Hasta</label>
+                <input id="filtro-hasta" type="date" [value]="hasta()" [min]="desde()" [max]="hoy" (change)="hasta.set($any($event.target).value)"
+                  class="h-12 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-800" />
+                <button type="button" (click)="actualizar()" class="h-12 rounded-xl bg-[#0077cc] px-4 text-xs font-bold text-white hover:bg-[#005491]">Aplicar</button>
+              </div>
+            }
+          }
+        </div>
+        <div class="flex min-w-0 flex-col">
+          <label for="filtro-periodo" class="mb-2 text-xs font-bold uppercase tracking-wider text-slate-600">Periodo</label>
+          <select id="filtro-periodo" [value]="periodo()" (change)="elegirPeriodo($any($event.target).value)"
+            class="h-12 w-full rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-800 focus:border-[#0077cc] focus:outline-none">
+            @for (p of periodos; track p.valor) { <option [value]="p.valor" [selected]="periodo() === p.valor">{{ p.texto }}</option> }
+          </select>
+        </div>
+      </div>
+    }
+    @if (error()) { <p role="alert" class="text-xs font-medium text-red-700"><i class="pi pi-exclamation-circle mr-1"></i>{{ error() }}</p> }
+  </div>

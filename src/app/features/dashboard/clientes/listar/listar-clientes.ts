@@ -12,7 +12,7 @@ import { Paginacion } from '../../compartido/listado/paginacion';
 export class ListarClientes extends ListadoBase<ClienteResponse> {
   /** ADMIN (y SUPERADMIN): botón Editar y estado de la cuenta. */
   readonly puedeEditar = tieneRol(this.rolActual, 'ADMIN');
-  protected fuente(): FuenteListado { return { path: 'clientes' }; }
+  protected fuente(): FuenteListado { return { path: 'clientes/paginado', paginado: true }; }
   protected coincide(c: ClienteResponse, texto: string): boolean {
     return [String(c.idCliente), c.razonSocial, c.ruc, c.correo, c.telefono, c.direccion]
       .some(v => (v ?? '').toLocaleLowerCase().includes(texto));

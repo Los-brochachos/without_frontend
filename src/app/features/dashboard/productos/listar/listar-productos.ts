@@ -1,4 +1,5 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Subject } from 'rxjs';
 import { DecimalPipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -8,6 +9,12 @@ import { ProductoService } from '../../../../core/services/pedido/producto-servi
 import { Auth } from '../../../../core/auth/auth';
 import { tieneRol } from '../../../../core/auth/access';
 import { ProductoResponse } from '../../../../core/models/ProductoModel';
+import { PaginaResponse } from '../../../../core/models/PaginaModel';
+import { consultaPaginada } from '../../compartido/listado/consulta-paginada';
+import { Paginacion } from '../../compartido/listado/paginacion';
+import { imagenProducto } from '../../../../core/services/imagen/imagen-service';
+
+const POR_PAGINA = 9;
 
 type FiltroEstado = 'ACTIVO' | 'INACTIVO' | 'TODOS';
 
@@ -16,8 +23,9 @@ type FiltroEstado = 'ACTIVO' | 'INACTIVO' | 'TODOS';
  * - CLIENTE: ve los activos y tiene acceso a «Crear pedido».
  * - PROGRAMADOR / ANALISTA: ven los activos (solo lectura).
  * - ADMIN: ve también los inactivos y puede crear, editar y desactivar.
+ * Paginado en el servidor: GET /productos/paginado (ADMIN) o /productos/activos/paginado (resto), 9 por página (grilla de 3).
  */
-@Component({ selector: 'app-catalogo-productos', imports: [RouterLink, DecimalPipe, InputTextModule], templateUrl: './listar-productos.html' })
+@Component({ selector: 'app-catalogo-productos', imports: [RouterLink, DecimalPipe, InputTextModule, Paginacion], templateUrl: './listar-productos.html' })
 export class CatalogoProductos {
   private readonly service = inject(ProductoService);
   private readonly destroyRef = inject(DestroyRef);
@@ -25,7 +33,11 @@ export class CatalogoProductos {
   readonly esCliente = computed(() => this.auth.usuario()?.rol === 'CLIENTE');
   /** Solo ADMIN gestiona el catálogo (POST/PUT/DELETE /productos). */
   readonly puedeGestionar = computed(() => tieneRol(this.auth.usuario()?.rol, 'ADMIN'));
-  readonly productos = signal<ProductoResponse[]>([]);
+  /** Página actual devuelta por el backend (búsqueda y filtro de estado ya aplicados). */
+  readonly resultado = signal<PaginaResponse<ProductoResponse> | null>(null);
+  private readonly recarga = new Subject<void>();
+  readonly imagenProducto = imagenProducto;
+  readonly pagina = signal(1);
   readonly loading = signal(false);
   readonly error = signal('');
   readonly mensaje = signal('');
@@ -35,38 +47,38 @@ export class CatalogoProductos {
   readonly filtroEstado = signal<FiltroEstado>('ACTIVO');
   readonly confirmarDesactivar = signal<number | null>(null);
   readonly procesando = signal<number | null>(null);
-  readonly conteo = computed(() => ({
-    ACTIVO: this.productos().filter(p => p.estado === 'ACTIVO').length,
-    INACTIVO: this.productos().filter(p => p.estado !== 'ACTIVO').length,
-    TODOS: this.productos().length,
-  }));
-  readonly visibles = computed(() => {
-    const q = this.busqueda().trim().toLocaleLowerCase();
-    const f = this.filtroEstado();
-    return this.productos()
-      .filter(p => f === 'TODOS' || (f === 'ACTIVO' ? p.estado === 'ACTIVO' : p.estado !== 'ACTIVO'))
-      .filter(p => [p.nombre, p.tipoGas, p.unidadMedida].some(v => v.toLocaleLowerCase().includes(q)));
-  });
+  readonly visibles = computed(() => this.resultado()?.contenido ?? []);
+  readonly total = computed(() => this.resultado()?.totalElementos ?? 0);
+  readonly paginas = computed(() => Math.max(1, this.resultado()?.totalPaginas ?? 1));
+  readonly actual = computed(() => Math.min(this.pagina(), this.paginas()));
+  /** true si hay búsqueda o filtro distinto del predeterminado (para el mensaje de «sin resultados»). */
+  readonly hayFiltro = computed(() => !!this.busqueda().trim() || (this.puedeGestionar() && this.filtroEstado() !== 'ACTIVO'));
+  private readonly filtros = computed(() => ({ q: this.busqueda().trim(), estado: this.filtroEstado(), pagina: this.pagina() }));
 
-  constructor() { this.cargar(); }
-
-  cargar() {
-    if (this.loading()) return;
-    this.loading.set(true); this.error.set('');
-    const peticion = this.puedeGestionar() ? this.service.todos() : this.service.activos();
-    peticion.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: p => { this.productos.set(p); this.loading.set(false); },
-      error: () => { this.error.set('No se pudo cargar el catálogo. Intenta nuevamente.'); this.loading.set(false); },
+  constructor() {
+    consultaPaginada(this.filtros, this.recarga, f => {
+      this.loading.set(true); this.error.set('');
+      const todos = this.puedeGestionar();
+      return this.service.paginado(todos, f.pagina - 1, POR_PAGINA, { q: f.q, estado: todos && f.estado !== 'TODOS' ? f.estado : '' });
+    }).pipe(takeUntilDestroyed()).subscribe(r => {
+      this.loading.set(false);
+      if (!r) { this.error.set('No se pudo cargar el catálogo. Intenta nuevamente.'); return; }
+      this.resultado.set(r);
+      if (r.totalPaginas > 0 && this.pagina() > r.totalPaginas) this.pagina.set(r.totalPaginas);
     });
   }
+
+  cargar() { if (!this.loading()) this.recarga.next(); }
+  buscar(texto: string) { this.busqueda.set(texto); this.pagina.set(1); }
+  filtrar(f: FiltroEstado) { this.filtroEstado.set(f); this.pagina.set(1); }
 
   desactivar(p: ProductoResponse) {
     if (!this.puedeGestionar() || this.procesando()) return;
     this.procesando.set(p.idProducto); this.mensaje.set(''); this.errorAccion.set('');
     this.service.desactivar(p.idProducto).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
-        this.productos.update(lista => lista.map(x => x.idProducto === p.idProducto ? { ...x, estado: 'INACTIVO' } : x));
         this.procesando.set(null); this.confirmarDesactivar.set(null);
+        this.recarga.next();
         this.mensaje.set(`«${p.nombre}» se desactivó: ya no aparece en el catálogo de clientes ni en nuevos pedidos.`);
       },
       error: (e: HttpErrorResponse) => {

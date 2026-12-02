@@ -4,4 +4,5 @@ export interface UsuarioResponse {
   correo: string;
   estado: 'ACTIVO' | 'INACTIVO';
   rol: 'ADMIN' | 'ANALISTA' | 'PROGRAMADOR' | 'CONDUCTOR' | 'TECNICO' | 'CLIENTE' | 'SUPERADMIN';
+  fotoUrl?: string | null;
 }

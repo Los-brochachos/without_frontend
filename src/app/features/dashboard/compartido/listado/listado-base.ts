@@ -1,7 +1,7 @@
 import { DestroyRef, Directive, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Observable, Subject, catchError, distinctUntilChanged, map, of, startWith, switchMap, tap, combineLatest } from 'rxjs';
+import { Observable, Subject, catchError, debounce, distinctUntilChanged, map, of, startWith, switchMap, tap, combineLatest, timer } from 'rxjs';
 import { Auth } from '../../../../core/auth/auth';
 import { homeForRole } from '../../../../core/auth/access';
 import { ApiService } from '../../../../core/services/api.service';
@@ -18,7 +18,8 @@ type Meta = Omit<PaginaResponse<unknown>, 'contenido'>;
  * Lógica común de los listados del dashboard (cada módulo tiene su propio componente y su propio HTML):
  * - Búsqueda, estado y página viven en la URL (?q=&estado=&pagina=), así F5 o «Volver» conservan los filtros.
  * - Modo memoria: se consulta una vez y se filtra/pagina en el navegador.
- * - Modo servidor (fuente.paginado): cada página o cambio de estado se pide al backend (PaginaResponse).
+ * - Modo servidor (fuente.paginado): cada página, búsqueda (q, con espera de 300 ms al escribir) o filtro se pide
+ *   al backend (PaginaResponse); el total y las páginas corresponden al resultado filtrado en el servidor.
  */
 @Directive()
 export abstract class ListadoBase<T> implements OnInit {
@@ -49,25 +50,36 @@ export abstract class ListadoBase<T> implements OnInit {
   protected abstract coincide(fila: T, texto: string): boolean;
   /** Valor usado por el filtro de estado en modo memoria. */
   protected estadoDe(fila: T): string | undefined { return (fila as { estado?: string }).estado; }
-  /** Filtro adicional propio del módulo (p. ej. rol en Usuarios). */
+  /** Parámetros extra de la URL que en modo servidor se envían al backend (p. ej. 'rol' en Usuarios). */
+  protected readonly parametrosServidor: string[] = [];
+  /** Filtro adicional propio del módulo en modo memoria (p. ej. rol en Usuarios). */
   protected filtroExtra(_fila: T): boolean { return true; }
 
   get paginadoServidor(): boolean { return !!this.fuente().paginado; }
 
   readonly filtrados = computed(() => {
+    // En modo servidor el backend ya aplicó búsqueda y filtros.
+    if (this.servidor()) return this.filas();
     const texto = this.consulta().trim().toLocaleLowerCase();
-    const estado = this.servidor() ? '' : this.estado();
+    const estado = this.estado();
     return this.filas().filter(f => (!estado || this.estadoDe(f) === estado) && this.filtroExtra(f) && (!texto || this.coincide(f, texto)));
   });
   readonly paginas = computed(() => this.servidor()
     ? Math.max(1, this.servidor()!.totalPaginas)
     : Math.max(1, Math.ceil(this.filtrados().length / TAMANIO_PAGINA)));
   readonly pagina = computed(() => Math.min(this.paginaSolicitada(), this.paginas()));
-  /** En modo servidor la página ya viene recortada: solo se aplica la búsqueda local. */
+  /** En modo servidor la página ya viene recortada y filtrada. */
   readonly visibles = computed(() => this.servidor()
     ? this.filtrados()
     : this.filtrados().slice((this.pagina() - 1) * TAMANIO_PAGINA, this.pagina() * TAMANIO_PAGINA));
   readonly total = computed(() => this.servidor()?.totalElementos ?? this.filtrados().length);
+  /** true si el módulo no tiene ningún registro (distinto de «la búsqueda o el filtro no devolvió resultados»). */
+  readonly sinRegistros = computed(() => this.servidor()
+    ? this.total() === 0 && !this.consulta().trim() && !this.estado()
+    : !this.filas().length);
+
+  /** Se ejecuta después de cada carga del listado (p. ej. para refrescar tarjetas de resumen). */
+  protected alCargar(): void { /* opcional en cada módulo */ }
 
   ngOnInit(): void {
     const servidor = this.paginadoServidor;
@@ -77,28 +89,44 @@ export abstract class ListadoBase<T> implements OnInit {
       this.paginaSolicitada.set(this.leerPagina(p.get('pagina')));
     });
     let n = 0;
+    let qAnterior: string | null = null;
     combineLatest([this.route.queryParamMap, this.recarga.pipe(startWith(undefined), map(() => n++))]).pipe(
       // En modo memoria cambiar página/búsqueda NO vuelve a consultar; en modo servidor sí.
-      map(([p, vez]) => ({ vez, pagina: servidor ? this.leerPagina(p.get('pagina')) : 1, estado: servidor ? p.get('estado') ?? '' : '' })),
-      distinctUntilChanged((a, b) => a.vez === b.vez && a.pagina === b.pagina && a.estado === b.estado),
+      map(([p, vez]) => {
+        const filtros: Record<string, string> = {};
+        if (servidor) {
+          filtros['estado'] = p.get('estado') ?? '';
+          filtros['q'] = (p.get('q') ?? '').trim();
+          this.parametrosServidor.forEach(clave => filtros[clave] = p.get(clave) ?? '');
+        }
+        return { vez, pagina: servidor ? this.leerPagina(p.get('pagina')) : 1, filtros, clave: JSON.stringify(filtros) };
+      }),
+      distinctUntilChanged((a, b) => a.vez === b.vez && a.pagina === b.pagina && a.clave === b.clave),
+      // Mientras se escribe en el buscador se espera 300 ms para no consultar en cada tecla.
+      debounce(c => {
+        const escribiendo = qAnterior !== null && c.filtros['q'] !== qAnterior;
+        qAnterior = c.filtros['q'] ?? '';
+        return escribiendo ? timer(300) : of(0);
+      }),
       tap(() => { this.cargando.set(true); this.error.set(''); }),
-      switchMap(({ pagina, estado }) => this.consultar(pagina, estado).pipe(catchError(e => {
+      switchMap(({ pagina, filtros }) => this.consultar(pagina, filtros).pipe(catchError(e => {
         this.error.set(this.mensajeError(e.status));
         return of({ filas: [] as T[], meta: null });
       }))),
       takeUntilDestroyed(this.destroyRef),
     ).subscribe(({ filas, meta }) => {
       this.filas.set(filas); this.servidor.set(meta); this.cargando.set(false);
+      this.alCargar();
       // Si la URL pide una página que ya no existe (p. ej. ?pagina=99), se salta a la última.
       if (meta && meta.totalPaginas > 0 && this.paginaSolicitada() > meta.totalPaginas) this.cambiarPagina(meta.totalPaginas);
     });
   }
 
-  private consultar(pagina: number, estado: string): Observable<{ filas: T[]; meta: Meta | null }> {
+  private consultar(pagina: number, filtros: Record<string, string>): Observable<{ filas: T[]; meta: Meta | null }> {
     const { path, paginado } = this.fuente();
     if (!paginado) return this.api.get<T[]>(path).pipe(map(filas => ({ filas, meta: null })));
     // La UI numera desde 1; Spring Data desde 0.
-    return this.api.get<PaginaResponse<T>>(`${path}?${paramsPagina(pagina - 1, TAMANIO_PAGINA, { estado })}`)
+    return this.api.get<PaginaResponse<T>>(`${path}?${paramsPagina(pagina - 1, TAMANIO_PAGINA, filtros)}`)
       .pipe(map(({ contenido, ...meta }) => ({ filas: contenido, meta })));
   }
   protected mensajeError(status: number): string {
@@ -113,13 +141,13 @@ export abstract class ListadoBase<T> implements OnInit {
   }
 
   buscar(texto: string) {
-    // En modo servidor la búsqueda filtra la página actual: no reinicia la paginación.
-    this.navegar({ q: texto || null, pagina: this.paginadoServidor && this.pagina() > 1 ? this.pagina() : null });
+    // Una búsqueda nueva siempre empieza en la página 1 (en modo servidor la resuelve el backend).
+    this.navegar({ q: texto || null, pagina: null });
   }
   filtrarEstado(estado: string) { this.navegar({ estado: estado || null, pagina: null }); }
   cambiarPagina(pagina: number) { this.navegar({ pagina: pagina > 1 ? pagina : null }); }
   actualizar() { if (!this.cargando()) this.recarga.next(); }
-  private navegar(queryParams: Record<string, string | number | null>) {
+  protected navegar(queryParams: Record<string, string | number | null>) {
     void this.router.navigate([], { relativeTo: this.route, queryParams, queryParamsHandling: 'merge', replaceUrl: true });
   }
 

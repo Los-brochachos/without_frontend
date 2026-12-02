@@ -10,7 +10,7 @@ import { Paginacion } from '../../compartido/listado/paginacion';
 @Component({ selector: 'app-consultar-atenciones', imports: [RouterLink, InputTextModule, FechaPipe, Paginacion], templateUrl: './consultar-atenciones.html' })
 export class ConsultarAtenciones extends ListadoBase<AtencionResponse> {
   readonly estados = ['PROGRAMADA', 'EN_CURSO', 'FINALIZADA', 'CANCELADA'];
-  protected fuente(): FuenteListado { return { path: 'atenciones' }; }
+  protected fuente(): FuenteListado { return { path: 'atenciones/paginado', paginado: true }; }
   protected coincide(a: AtencionResponse, texto: string): boolean {
     return [String(a.idAtencion), String(a.idPedido), a.razonSocial, a.nombreConductor, a.cisterna]
       .some(v => (v ?? '').toLocaleLowerCase().includes(texto));
