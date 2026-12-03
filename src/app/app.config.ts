@@ -1,6 +1,7 @@
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withNavigationErrorHandler } from '@angular/router';
+import { recargarSiVersionVieja } from './core/version/version-vieja';
 import { routes } from './app.routes';
 
 import { providePrimeNG } from 'primeng/config';
@@ -38,7 +39,7 @@ export const appConfig: ApplicationConfig = {
       license: 'eyJpZCI6ImQ0NTJhZWFlLWVjODItNGVlYy1hYzhhLTMxNmFmYmU5NTAxZSIsInByb2R1Y3QiOiJwcmltZXVpIiwidGllciI6ImNvbW11bml0eSIsInR5cGUiOiJkZXYiLCJpYXQiOjE3OTExMzk4NTYsImV4cCI6MTgyMjY3NTg1Nn0.FlEGw_pZ1uEFbZq7TSflZTXQPnr__775rQgCdAecQk8GDacYTYbN6S0-qcvsbwZZ6F3_KPEENi0kiQG6m6_6AQ'
     }),
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
+    provideRouter(routes, withNavigationErrorHandler(e => { recargarSiVersionVieja(e.error, e.url); })),
     provideHttpClient()
   ]
 }; 

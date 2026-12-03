@@ -3,6 +3,7 @@ import { Component, DestroyRef, Type, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { catchError, combineLatest, distinctUntilChanged, from, map, of, switchMap, tap } from 'rxjs';
+import { recargarSiVersionVieja } from '../../../core/version/version-vieja';
 import { Auth } from '../../../core/auth/auth';
 import { seccionDe } from '../dashboard-data';
 
@@ -27,7 +28,8 @@ export class VistaRol {
       map(([data, usuario]) => ({ vista: data['vistaRol'] as string, rol: usuario?.rol || '' })),
       distinctUntilChanged((a, b) => a.vista === b.vista && a.rol === b.rol),
       tap(() => { this.componente.set(null); this.error.set(''); }),
-      switchMap(({ vista, rol }) => !rol ? of(null) : from(this.cargar(vista, rol)).pipe(catchError(() => {
+      switchMap(({ vista, rol }) => !rol ? of(null) : from(this.cargar(vista, rol)).pipe(catchError(e => {
+        if (recargarSiVersionVieja(e)) return of(null);
         this.error.set('No se pudo cargar la pantalla. Recarga la página para intentarlo nuevamente.'); return of(null);
       }))),
       takeUntilDestroyed(this.destroyRef),

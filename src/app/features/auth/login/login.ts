@@ -59,7 +59,8 @@ export class Login {
         void this.router.navigateByUrl(homeForRole(usuario.rol));
       },
       error: (error)=>{
-        this.errorMessage.set(error.status === 0 ? 'No se pudo conectar con el backend.' : 'No se pudo iniciar sesión. Revisa las credenciales y la configuración CSRF.');
+        this.errorMessage.set(error.status === 0 ? 'No se pudo conectar con el backend.' : error.status === 429 ? error.error?.message || 'Demasiados intentos. Espera unos minutos.'
+          : error.status === 401 ? 'Correo o contraseña incorrectos.' : 'No se pudo iniciar sesión. Inténtalo nuevamente.');
       }
     })
   }
