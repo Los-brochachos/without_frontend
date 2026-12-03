@@ -13,6 +13,7 @@ import { PedidoResponse, DetallePedidoResponse, SeguimientoPedidoResponse } from
 import { AtencionResponse } from '../../../../core/models/AtencionModel';
 
 import { FechaPipe } from '../../../../core/pipes/fecha.pipe';
+import { senalAviso } from '../../../../core/ui/avisos/avisos';
 @Component({ selector: 'app-pedidos-programador', imports: [FechaPipe, CommonModule, RouterLink, InputTextModule, ReactiveFormsModule], templateUrl: './listar-pedidos-programador.html' })
 export class PedidosProgramador {
   private readonly api = inject(ApiService);
@@ -39,7 +40,7 @@ export class PedidosProgramador {
   readonly mostrarCancelacion = signal(false);
   readonly cancelando = signal(false);
   readonly errorCancelacion = signal('');
-  readonly mensajeDetalle = signal('');
+  readonly mensajeDetalle = senalAviso();
   readonly cancelacion = inject(FormBuilder).nonNullable.group({
     observacion: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(250)]],
   });

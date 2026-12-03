@@ -7,6 +7,7 @@ import { ApiService } from '../../../../core/services/api.service';
 import { AtencionResponse } from '../../../../core/models/AtencionModel';
 
 import { FechaPipe } from '../../../../core/pipes/fecha.pipe';
+import { senalAviso } from '../../../../core/ui/avisos/avisos';
 @Component({ selector: 'app-cancelar-atencion', imports: [FechaPipe, RouterLink, ReactiveFormsModule], templateUrl: './cancelar-atencion.html' })
 export class CancelarAtencion {
   private readonly api = inject(ApiService);
@@ -16,7 +17,7 @@ export class CancelarAtencion {
   readonly cargando = signal(true);
   readonly guardando = signal(false);
   readonly error = signal('');
-  readonly mensaje = signal('');
+  readonly mensaje = senalAviso();
   readonly confirmar = signal(false);
   readonly form = inject(FormBuilder).nonNullable.group({ observaciones: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(250)]] });
   constructor() {

@@ -13,6 +13,7 @@ import { PaginaResponse } from '../../../../core/models/PaginaModel';
 import { consultaPaginada } from '../../compartido/listado/consulta-paginada';
 import { Paginacion } from '../../compartido/listado/paginacion';
 import { imagenProducto } from '../../../../core/services/imagen/imagen-service';
+import { senalAviso } from '../../../../core/ui/avisos/avisos';
 
 const POR_PAGINA = 9;
 
@@ -40,7 +41,7 @@ export class CatalogoProductos {
   readonly pagina = signal(1);
   readonly loading = signal(false);
   readonly error = signal('');
-  readonly mensaje = signal('');
+  readonly mensaje = senalAviso();
   /** Error de una acción (desactivar); no oculta el catálogo como el error de carga. */
   readonly errorAccion = signal('');
   readonly busqueda = signal('');

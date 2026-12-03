@@ -15,7 +15,6 @@
         @if (detalles().length) { <tfoot class="border-t border-slate-200 font-semibold"><tr><th scope="row" colspan="3" class="p-4">Total de productos</th><td class="p-4">{{ total() | number:'1.2-2' }}</td></tr></tfoot> }
       </table>
     </div>
-    @if (mensaje()) { <p role="status" class="rounded-lg bg-green-50 p-4 text-green-800">{{ mensaje() }}</p> }
     <div class="flex flex-wrap gap-4"><a [routerLink]="['/cliente/seguimiento', pedido.idPedido]" class="rounded-lg bg-[#002d54] px-4 py-3 text-white">Ver seguimiento</a>@if (pedido.estado === 'RECIBIDO') { <a [routerLink]="['/cliente/pedidos', pedido.idPedido, 'editar']" class="inline-flex items-center gap-2 rounded-lg bg-sky-50 px-4 py-3 font-semibold text-[#0077cc] hover:bg-sky-100"><i class="pi pi-pencil"></i>Editar productos</a> }<a routerLink="/cliente/pedidos/nuevo" class="rounded-lg border border-sky-700 px-4 py-3 text-sky-700">Nuevo pedido</a></div>
     @if (['RECIBIDO', 'EN_PREPARACION'].includes(pedido.estado)) {
       <section class="rounded-xl border border-red-200 bg-white p-5">

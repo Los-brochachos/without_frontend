@@ -10,6 +10,7 @@ import { TrabajadorService } from '../../../../core/services/trabajador/trabajad
 import { RolTrabajador, TrabajadorResponse } from '../../../../core/models/TrabajadorModel';
 import { PaginaResponse } from '../../../../core/models/PaginaModel';
 import { consultaPaginada } from '../../compartido/listado/consulta-paginada';
+import { senalAviso } from '../../../../core/ui/avisos/avisos';
 
 const POR_PAGINA = 10;
 @Component({ selector: 'app-listado-trabajadores', imports: [CommonModule, RouterLink, InputTextModule, ButtonModule], templateUrl: './listar-trabajadores.html' })
@@ -24,7 +25,7 @@ export class ListadoTrabajadores {
   readonly cargando = signal(false);
   readonly guardando = signal(false);
   readonly error = signal('');
-  readonly mensaje = signal('');
+  readonly mensaje = senalAviso();
   readonly consulta = signal('');
   readonly estado = signal('ACTIVO');
   readonly filtroRol = signal('TODOS');

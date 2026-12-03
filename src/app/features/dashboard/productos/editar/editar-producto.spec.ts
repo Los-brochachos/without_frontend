@@ -59,4 +59,33 @@ describe('ADMIN · Editar producto', () => {
     expect(componente.mensaje()).toBe('Producto #4 actualizado.');
     expect(precio.value).toBe(9);
   });
+
+  it('la foto elegida no se sube hasta pulsar «Guardar cambios»; si falla, queda pendiente', () => {
+    TestBed.configureTestingModule({ imports: [EditarProducto], providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(),
+      { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: '4' })) } }] });
+    const c = TestBed.createComponent(EditarProducto).componentInstance;
+    const http = TestBed.inject(HttpTestingController);
+    const producto = { idProducto: 4, nombre: 'Argón', tipoGas: 'Ar', unidadMedida: 'm3', precioUnitario: 5, estado: 'ACTIVO', imagenUrl: '/api/v1/imagenes/a' };
+    const cargar = () => {
+      http.expectOne(r => r.method === 'GET' && r.url.endsWith('/productos')).flush([producto]);
+      http.expectOne(r => r.method === 'GET' && r.url.endsWith('/productos/4')).flush(producto);
+    };
+    c.ngOnInit(); cargar();
+    const foto = new File(['x'], 'foto.png', { type: 'image/png' });
+    c.elegirFoto(foto);
+    http.expectNone(r => r.url.endsWith('/imagen'));
+    c.guardar();
+    http.expectNone(r => r.method === 'PUT');
+    http.expectOne(r => r.method === 'POST' && r.url.endsWith('/productos/4/imagen')).flush({}, { status: 413, statusText: 'x' });
+    expect(c.error()).toContain('5 MB');
+    expect(c.fotoPendiente()).toBe(foto);
+    // Quitar: primero descarta la elegida y luego deja pendiente quitar la guardada.
+    c.quitarFoto(); expect(c.fotoPendiente()).toBeNull();
+    c.quitarFoto(); expect(c.fotoPendiente()).toBe('quitar'); expect(c.fotoActual()).toBeNull();
+    c.guardar();
+    http.expectOne(r => r.method === 'DELETE' && r.url.endsWith('/productos/4/imagen')).flush(producto);
+    cargar();
+    expect(c.fotoPendiente()).toBeNull();
+    expect(c.mensaje()).toBe('Producto #4 actualizado.');
+  });
 });

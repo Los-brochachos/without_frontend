@@ -8,6 +8,7 @@ import { PedidoResponse, DetallePedidoResponse } from '../../../../core/models/P
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { FechaPipe } from '../../../../core/pipes/fecha.pipe';
+import { senalAviso } from '../../../../core/ui/avisos/avisos';
 @Component({ selector: 'app-detalle-pedido', imports: [FechaPipe, RouterLink, DecimalPipe, ReactiveFormsModule], templateUrl: './detalle-pedido.html' })
 export class DetallePedido {
   private readonly pedidos = inject(PedidoService);
@@ -21,7 +22,7 @@ export class DetallePedido {
   readonly error = signal('');
   readonly cancelando = signal(false);
   readonly mostrarCancelacion = signal(false);
-  readonly mensaje = signal('');
+  readonly mensaje = senalAviso();
   readonly cancelacion = inject(FormBuilder).nonNullable.group({ observacion: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(250)]] });
   readonly recienCreado = computed(() => this.pedido()?.idPedido === this.navigationState.pedidoCreado && this.pedido()?.estado !== 'CANCELADO');
   readonly total = computed(() => this.detalles().reduce((suma, detalle) => suma + detalle.cantidad * detalle.precioUnitario, 0));

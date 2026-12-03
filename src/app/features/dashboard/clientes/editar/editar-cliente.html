@@ -21,9 +21,6 @@
   @if (errorCarga()) {
     <p role="alert" class="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"><i class="pi pi-exclamation-triangle mt-0.5"></i>{{ errorCarga() }}</p>
   }
-  @if (mensaje()) {
-    <p role="status" class="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800"><i class="pi pi-check-circle mt-0.5"></i>{{ mensaje() }}</p>
-  }
 
   @if (cargandoRegistro() && !registro()) {
     <div role="status" class="flex min-h-40 flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">

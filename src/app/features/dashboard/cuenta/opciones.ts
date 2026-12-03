@@ -11,6 +11,7 @@ import { Auth } from '../../../core/auth/auth';
 import { homeForRole } from '../../../core/auth/access';
 import { PortalPreferencias, Tema } from '../../../core/services/portal-preferencias';
 import { Alertas } from '../../../core/ui/alerta-modal/alertas';
+import { senalAviso } from '../../../core/ui/avisos/avisos';
 
 /**
  * Cuenta del usuario (cliente y personal):
@@ -28,7 +29,7 @@ export class OpcionesCuenta {
   readonly preferencias = inject(PortalPreferencias);
   readonly pagina = signal('');
   readonly error = signal('');
-  readonly mensaje = signal('');
+  readonly mensaje = senalAviso();
   readonly guardando = signal(false);
   readonly hoy = new Date();
   readonly esCliente = computed(() => this.auth.usuario()?.rol === 'CLIENTE');
@@ -46,7 +47,7 @@ export class OpcionesCuenta {
   readonly correoActual = computed(() => this.auth.usuario()?.correo ?? '');
   readonly guardandoCorreo = signal(false);
   readonly errorCorreo = signal('');
-  readonly mensajeCorreo = signal('');
+  readonly mensajeCorreo = senalAviso();
   private readonly alertas = inject(Alertas);
   /** Aviso breve «Guardado» junto al formulario de preferencias. */
   readonly guardado = signal(false);

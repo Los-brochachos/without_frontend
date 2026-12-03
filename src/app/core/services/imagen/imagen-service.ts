@@ -39,9 +39,9 @@ export function imagenProducto(p: { nombre: string; tipoGas: string; imagenUrl: 
 }
 
 /** Validación previa en el navegador (el backend vuelve a validar y es quien convierte a WebP). */
-export function validarImagen(archivo: File): string | null {
+export function validarImagen(archivo: File, maxMb = MAX_BYTES_IMAGEN / 1024 / 1024): string | null {
   if (!TIPOS_IMAGEN.includes(archivo.type)) return 'Formato no permitido. Usa JPG, PNG, GIF, BMP o WebP.';
-  if (archivo.size > MAX_BYTES_IMAGEN) return 'La imagen supera los 5 MB permitidos.';
+  if (archivo.size > maxMb * 1024 * 1024) return `La imagen supera los ${maxMb} MB permitidos.`;
   return null;
 }
 

@@ -6,11 +6,19 @@ import { Auth } from '../../../../core/auth/auth';
 import { homeForRole } from '../../../../core/auth/access';
 import { ApiService } from '../../../../core/services/api.service';
 import { PaginaResponse, paramsPagina } from '../../../../core/models/PaginaModel';
+import { senalAviso } from '../../../../core/ui/avisos/avisos';
 
 export const TAMANIO_PAGINA = 10;
 
 /** De dónde sale el listado: endpoint normal (se pagina en memoria) o paginado (lo pagina el backend). */
 export interface FuenteListado { path: string; paginado?: boolean }
+
+/** Mensaje que dejó un formulario al volver al listado. Se consume una vez: F5 no lo repite. */
+function avisoDeNavegacion(): string {
+  const aviso = typeof history !== 'undefined' ? history.state?.aviso ?? '' : '';
+  if (aviso) history.replaceState({ ...history.state, aviso: undefined }, '');
+  return aviso;
+}
 
 type Meta = Omit<PaginaResponse<unknown>, 'contenido'>;
 
@@ -40,7 +48,7 @@ export abstract class ListadoBase<T> implements OnInit {
   readonly paginaSolicitada = signal(1);
   readonly volver = homeForRole(this.auth.usuario()?.rol);
   /** Mensaje de éxito enviado por un formulario al volver al listado (router state `aviso`). */
-  readonly aviso = signal<string>(typeof history !== 'undefined' ? history.state?.aviso ?? '' : '');
+  readonly aviso = senalAviso(avisoDeNavegacion());
   /** Rol del usuario autenticado (para mostrar acciones solo a quien puede usarlas). */
   readonly rolActual = this.auth.usuario()?.rol ?? '';
 

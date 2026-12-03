@@ -1043,11 +1043,6 @@
       }
 
       <!-- MENSAJE DE CANCELACIÓN -->
-      @if (mensajeDetalle()) {
-        <p role="status" class="mx-4 mt-5 flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 sm:mx-6">
-          <i class="pi pi-check-circle"></i>{{ mensajeDetalle() }}
-        </p>
-      }
 
       <!-- SEGUIMIENTO DEL PEDIDO -->
       @if (!cargandoDetalle()) {

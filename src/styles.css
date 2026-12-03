@@ -404,3 +404,13 @@ body:has(> .p-datepicker-mask) > .p-datepicker-panel {
   border-radius: 16px;
   box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.35);
 }
+
+/* Avisos flotantes (core/ui/avisos) */
+.aviso-entra { animation: aviso-entra 220ms ease-out; }
+.aviso-sale { animation: aviso-entra 160ms ease-in reverse forwards; }
+@keyframes aviso-entra { from { opacity: 0; transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .aviso-entra, .aviso-sale { animation-duration: 1ms; } }
+
+/* Mini editor de la foto de perfil: fondo borroso */
+.recortador-foto::backdrop { background: rgba(2, 12, 27, 0.55); backdrop-filter: blur(8px); }
+.recortador-foto[open] { animation: aviso-entra 200ms ease-out; }

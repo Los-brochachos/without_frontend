@@ -22,15 +22,6 @@
   }
 
   <!-- MENSAJES DE CONFIRMACIÓN -->
-  @if (mensaje()) {
-    <div role="status" class="flex items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-emerald-800">
-      <i class="pi pi-check-circle mt-0.5 shrink-0" aria-hidden="true"></i>
-
-      <div class="min-w-0">
-        <p class="text-sm font-semibold">{{ mensaje() }}</p>
-      </div>
-    </div>
-  }
 
   @switch (pagina()) {
 
@@ -77,9 +68,6 @@
             </div>
             @if (errorCorreo()) {
               <p role="alert" class="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"><i class="pi pi-exclamation-circle mt-0.5" aria-hidden="true"></i>{{ errorCorreo() }}</p>
-            }
-            @if (mensajeCorreo()) {
-              <p role="status" class="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"><i class="pi pi-check-circle mt-0.5" aria-hidden="true"></i>{{ mensajeCorreo() }}</p>
             }
           </fieldset>
           <div class="flex flex-col gap-3 border-t border-slate-200 bg-slate-50/70 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">

@@ -33,9 +33,6 @@
     <li class="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"><i class="pi pi-check-circle"></i><span><strong>Atendida</strong> · incidencia resuelta</span></li>
   </ol>
 
-  @if (mensaje()) {
-    <p role="status" class="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-medium text-emerald-800"><i class="pi pi-check-circle"></i>{{ mensaje() }}</p>
-  }
   @if (error()) {
     <p role="alert" class="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800"><i class="pi pi-exclamation-triangle"></i>{{ error() }}</p>
   }

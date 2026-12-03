@@ -4,12 +4,13 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { PortalPreferencias } from './core/services/portal-preferencias';
+import { AvisosFlotantes } from './core/ui/avisos/avisos-flotantes';
 import { AlertaModal } from './core/ui/alerta-modal/alerta-modal';
 import { SesionInactividad } from './core/auth/sesion-inactividad';
 
 
 @Component({
-  imports: [RouterOutlet, ButtonModule, AlertaModal],
+  imports: [RouterOutlet, ButtonModule, AlertaModal, AvisosFlotantes],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',

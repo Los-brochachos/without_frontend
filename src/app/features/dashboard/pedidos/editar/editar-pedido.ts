@@ -12,6 +12,7 @@ import { ProductoService } from '../../../../core/services/pedido/producto-servi
 import { DetallePedidoService } from '../../../../core/services/pedido/detalle-pedido-service';
 import { DetallePedidoResponse, PedidoResponse } from '../../../../core/models/PedidoModel';
 import { ProductoResponse } from '../../../../core/models/ProductoModel';
+import { senalAviso } from '../../../../core/ui/avisos/avisos';
 
 const CANTIDAD = [Validators.required, Validators.min(0.01), Validators.max(99999999.99), Validators.pattern(/^\d+(\.\d{1,2})?$/)];
 const redondear = (n: number) => Math.round(n * 100) / 100;
@@ -47,7 +48,7 @@ export class EditarPedido {
   readonly cargandoPedido = signal(false);
   readonly guardando = signal(false);
   readonly error = signal('');
-  readonly mensaje = signal('');
+  readonly mensaje = senalAviso();
 
   readonly editables = signal<PedidoResponse[]>([]);
   readonly productos = signal<ProductoResponse[]>([]);

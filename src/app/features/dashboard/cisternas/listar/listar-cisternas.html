@@ -20,12 +20,6 @@
     </div>
   </div>
 
-  @if (aviso()) {
-    <p role="status" class="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-      <i class="pi pi-check-circle mt-0.5"></i><span class="flex-1">{{ aviso() }}</span>
-      <button type="button" (click)="aviso.set('')" aria-label="Cerrar aviso" class="text-emerald-700 hover:text-emerald-900"><i class="pi pi-times text-xs"></i></button>
-    </p>
-  }
 
   <!-- RESUMEN DE LA FLOTA -->
   @if (!cargando() && !error()) {

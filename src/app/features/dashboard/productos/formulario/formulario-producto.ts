@@ -7,6 +7,7 @@ import { Router, RouterLink } from '@angular/router';
 import { InputTextModule } from 'primeng/inputtext';
 import { ProductoService } from '../../../../core/services/pedido/producto-service';
 import { ImagenService, imagenProducto } from '../../../../core/services/imagen/imagen-service';
+import { Avisos } from '../../../../core/ui/avisos/avisos';
 import { Alertas } from '../../../../core/ui/alerta-modal/alertas';
 import { SelectorImagen } from '../../compartido/imagen/selector-imagen';
 
@@ -30,6 +31,7 @@ export class FormularioProducto {
 
   private readonly imagenes = inject(ImagenService);
   private readonly alertas = inject(Alertas);
+  private readonly avisos = inject(Avisos);
   readonly guardando = signal(false);
   /** Foto elegida (se sube después de crear el producto, porque necesita su id). */
   readonly foto = signal<File | null>(null);
@@ -61,9 +63,9 @@ export class FormularioProducto {
     this.service.crear(datos).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: creado => {
         const foto = this.foto();
-        if (!foto) { this.guardando.set(false); void this.router.navigate(['/dashboard/productos']); return; }
+        if (!foto) { this.guardando.set(false); this.avisos.exito(`Producto «${creado.nombre}» creado.`); void this.router.navigate(['/dashboard/productos']); return; }
         this.imagenes.subirProducto(creado.idProducto, foto).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-          next: () => { this.guardando.set(false); void this.router.navigate(['/dashboard/productos']); },
+          next: () => { this.guardando.set(false); this.avisos.exito(`Producto «${creado.nombre}» creado.`); void this.router.navigate(['/dashboard/productos']); },
           error: (e: HttpErrorResponse) => {
             this.guardando.set(false);
             // El producto ya existe: se abre su edición para reintentar la foto (sin crear un duplicado).

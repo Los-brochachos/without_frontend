@@ -8,6 +8,7 @@ import { ButtonModule } from 'primeng/button';
 import { Auth } from '../../../core/auth/auth';
 import { ClienteService } from '../../../core/services/cliente/cliente-service';
 import { ClienteResponse } from '../../../core/models/ClienteModel';
+import { senalAviso } from '../../../core/ui/avisos/avisos';
 
 @Component({ selector: 'app-perfil-cliente', imports: [FotoPerfil, ReactiveFormsModule, InputTextModule, InputMaskModule, ButtonModule], templateUrl: './perfil-cliente.html' })
 export class PerfilCliente {
@@ -19,7 +20,7 @@ export class PerfilCliente {
   readonly saving = signal(false);
   readonly editando = signal(false);
   readonly error = signal('');
-  readonly mensaje = signal('');
+  readonly mensaje = senalAviso();
   readonly form = inject(FormBuilder).nonNullable.group({ ruc: ['', [Validators.required, Validators.pattern(/^\d{11}$/)]], razonSocial: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(100)]], telefono: ['', Validators.pattern(/^(?:[1-8]\d{7}|9\d{8})$/)], direccion: ['', Validators.maxLength(150)] });
   constructor() { this.cargar(); }
   cargar() {

@@ -40,7 +40,7 @@ import { validarImagen } from '../../../../core/services/imagen/imagen-service';
           <span class="flex h-10 w-10 items-center justify-center rounded-full bg-sky-50 text-[#0077cc]"><i class="pi pi-upload" aria-hidden="true"></i></span>
           <span class="text-sm font-semibold text-[#002d54]">{{ etiqueta() }}</span>
           <span class="text-xs text-slate-500">Arrastra una imagen aquí o haz clic para buscarla</span>
-          <span class="text-[11px] text-slate-400">JPG, PNG, GIF, BMP o WebP · máximo 5 MB</span>
+          <span class="text-[11px] text-slate-400">JPG, PNG, GIF, BMP o WebP · máximo {{ maxMb() }} MB</span>
         </label>
         <input [id]="inputId()" type="file" class="sr-only" accept="image/jpeg,image/png,image/gif,image/bmp,image/webp"
           [disabled]="subiendo()" (change)="elegir($any($event.target))" />
@@ -66,6 +66,7 @@ import { validarImagen } from '../../../../core/services/imagen/imagen-service';
 export class SelectorImagen {
   /** URL de la foto guardada (ya resuelta con urlImagen). */
   readonly actual = input<string | null>(null);
+  readonly maxMb = input(5);
   readonly porDefecto = input<string | null>(null);
   readonly forma = input<'rect' | 'circulo'>('rect');
   readonly etiqueta = input('Elegir imagen');
@@ -111,7 +112,7 @@ export class SelectorImagen {
   reiniciar() { this.liberar(); }
 
   private procesar(archivo: File) {
-    const problema = validarImagen(archivo);
+    const problema = validarImagen(archivo, this.maxMb());
     this.error.set(problema ?? '');
     if (problema) return;
     this.liberar();

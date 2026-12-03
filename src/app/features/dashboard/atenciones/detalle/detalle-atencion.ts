@@ -16,6 +16,7 @@ import { AlertaResponse, TIPOS_ALERTA, TipoAlerta } from '../../../../core/model
  * - Reportar incidencias mientras está EN_CURSO y ver cómo las atiende el programador.
  */
 import { FechaPipe } from '../../../../core/pipes/fecha.pipe';
+import { senalAviso } from '../../../../core/ui/avisos/avisos';
 @Component({ selector: 'app-atencion-conductor', imports: [FechaPipe, CommonModule, RouterLink, ReactiveFormsModule], templateUrl: './detalle-atencion.html' })
 export class AtencionConductor {
   private readonly api = inject(ApiService);
@@ -29,7 +30,7 @@ export class AtencionConductor {
   readonly guardando = signal(false);
   readonly confirmarFin = signal(false);
   readonly error = signal('');
-  readonly mensaje = signal('');
+  readonly mensaje = senalAviso();
 
   // ----- Incidencias (alertas) -----
   readonly tipos = Object.entries(TIPOS_ALERTA) as [TipoAlerta, string][];

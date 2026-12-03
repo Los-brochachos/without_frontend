@@ -4,6 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable, Subject, catchError, combineLatest, forkJoin, of, startWith, switchMap, tap } from 'rxjs';
+import { senalAviso } from '../../../../core/ui/avisos/avisos';
 
 export interface OpcionEdicion { id: number; etiqueta: string }
 
@@ -27,7 +28,7 @@ export abstract class EdicionBase<T> implements OnInit {
   readonly guardando = signal(false);
   readonly error = signal('');
   readonly errorCarga = signal('');
-  readonly mensaje = signal('');
+  readonly mensaje = senalAviso();
   readonly seleccion = new FormControl<number | null>(null);
   readonly opciones = computed<OpcionEdicion[]>(() => {
     const opciones = this.lista().map(x => ({ id: this.idDe(x), etiqueta: this.etiqueta(x) }));

@@ -18,6 +18,7 @@ const POR_PAGINA = 10;
  * Flujo (regla del backend): PENDIENTE → «Marcar revisada» → REVISADA → «Marcar atendida» → ATENDIDA.
  */
 import { FechaPipe } from '../../../../core/pipes/fecha.pipe';
+import { senalAviso } from '../../../../core/ui/avisos/avisos';
 @Component({ selector: 'app-alertas-operacion', imports: [FechaPipe, RouterLink, InputTextModule], templateUrl: './listar-alertas.html' })
 export class AlertasOperacion {
   private readonly service = inject(AlertaService);
@@ -32,7 +33,7 @@ export class AlertasOperacion {
   readonly alertas = signal<AlertaResponse[]>([]);
   readonly cargando = signal(true);
   readonly error = signal('');
-  readonly mensaje = signal('');
+  readonly mensaje = senalAviso();
   readonly procesando = signal<number | null>(null);
   // Quien gestiona arranca en «Pendientes» (lo que requiere acción); quien consulta ve todas.
   readonly filtro = signal<Filtro>(this.auth.usuario()?.rol === 'PROGRAMADOR' ? 'PENDIENTE' : 'TODAS');

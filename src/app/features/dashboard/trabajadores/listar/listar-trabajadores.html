@@ -39,22 +39,6 @@
   </div>
 
   <!-- MENSAJE DE ÉXITO -->
-  @if (mensaje()) {
-
-    <div role="status" class="flex min-w-0 items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-
-      <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
-        <i class="pi pi-check-circle"></i>
-      </div>
-
-      <div class="min-w-0 flex-1">
-        <p class="text-sm font-bold text-emerald-800">Operación realizada</p>
-        <p class="mt-1 wrap-break-word text-sm text-emerald-700">{{ mensaje() }}</p>
-      </div>
-
-    </div>
-
-  }
 
   <!-- MENSAJE DE ERROR -->
   @if (error()) {
