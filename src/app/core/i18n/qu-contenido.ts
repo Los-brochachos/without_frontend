@@ -314,4 +314,5 @@ export const QU_CONTENIDO: Record<string, string> = {
   'Tipo de gas': 'Gas laya',
   'Unidad de medida': 'Tupuna',
   'Solicitar cotización': 'Cotizacionta mañakuy',
+  'Escríbanos por correo: se abrirá Gmail con el asunto y los datos que debe completar. Es una dirección de demostración.': 'Correowan qillqamuwayku: Gmail kichakunqa, asuntoyuq hinaspa huntachinayki willakuykunayuq. Kayqa rikuchina direccionllam.',
 };

@@ -156,7 +156,7 @@
                     <dd class="text-right text-slate-600">{{ p.unidadMedida }}</dd>
                   </div>
                 </dl>
-                <a routerLink="/contacto" class="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-bold text-[#0077cc] hover:text-[#002d54]">
+                <a routerLink="/contacto" [queryParams]="{ producto: p.nombre }" fragment="cotizacion" class="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-bold text-[#0077cc] hover:text-[#002d54]">
                   {{ 'Solicitar cotización' | t }}<i class="bi bi-arrow-right"></i>
                 </a>
               </div>

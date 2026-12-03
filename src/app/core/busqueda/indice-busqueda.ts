@@ -350,8 +350,8 @@ export const INDICE_BUSQUEDA: PaginaIndice[] = [
         "titulo": "Solicite una cotización para su empresa",
         "textos": [
           "¿Está buscando gases industriales, especiales, medicinales o alternativas de abastecimiento?",
-          "Puede utilizar el formulario oficial de cotizaciones de Without Demo para enviar su solicitud y proporcionar información sobre los productos o soluciones que necesita.",
-          "Correo de ejemplo",
+          "Escríbanos por correo: se abrirá Gmail con el asunto y los datos que debe completar. Es una dirección de demostración.",
+          "Solicitar cotización",
           "Ver productos",
           "Información para su solicitud",
           "Para facilitar la atención de su cotización, tenga a mano los datos básicos de su requerimiento.",
