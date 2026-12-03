@@ -59,71 +59,7 @@
   }
 
   <!-- CONFIRMAR ACTIVACIÓN / DESACTIVACIÓN -->
-  @if (confirmar(); as c) {
-
-    <div class="overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-sm">
-
-      <div class="flex min-w-0 items-start gap-3 border-b border-amber-100 bg-amber-50 px-4 py-4 sm:px-6">
-
-        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-amber-600 shadow-sm">
-          <i class="pi pi-exclamation-triangle text-lg"></i>
-        </div>
-
-        <div class="min-w-0 flex-1">
-
-          <h2 class="text-base font-bold text-[#002d54]">
-            {{ c.activar ? 'Reactivar trabajador' : 'Desactivar trabajador' }}
-          </h2>
-
-          <p class="mt-1 text-xs leading-relaxed text-slate-600">
-            Confirma el cambio de estado del trabajador seleccionado.
-          </p>
-
-        </div>
-
-      </div>
-
-      <div class="space-y-4 p-4 sm:p-6">
-
-        <!-- DATOS DEL TRABAJADOR -->
-        <div class="flex min-w-0 items-start gap-3 rounded-xl border border-slate-100 bg-slate-50 p-4">
-
-          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#002d54] text-white">
-            <i class="pi pi-user"></i>
-          </div>
-
-          <div class="min-w-0">
-            <p class="wrap-break-word text-sm font-bold text-[#002d54]">{{ c.trabajador.nombres }} {{ c.trabajador.apellidos }}</p>
-            <p class="mt-1 break-all text-xs text-slate-500">{{ c.trabajador.correo }}</p>
-          </div>
-
-        </div>
-
-        <p class="text-sm leading-relaxed text-slate-600">
-          {{ c.activar ? 'Se habilitarán el trabajador y su cuenta de acceso.' : 'Se deshabilitarán el trabajador y su cuenta. No se eliminarán sus registros ni su historial.' }}
-        </p>
-
-        <!-- ACCIONES -->
-        <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-
-          <button type="button" (click)="confirmar.set(null)" [disabled]="guardando()" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-50">
-            <i class="pi pi-arrow-left text-xs"></i>
-            Volver
-          </button>
-
-          <button type="button" (click)="cambiarEstado()" [disabled]="guardando()" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-white transition-colors disabled:opacity-50" [class.bg-emerald-600]="c.activar" [class.hover:bg-emerald-700]="c.activar" [class.bg-red-600]="!c.activar" [class.hover:bg-red-700]="!c.activar">
-            <i class="pi" [class.pi-check-circle]="!guardando() && c.activar" [class.pi-ban]="!guardando() && !c.activar" [class.pi-spinner]="guardando()" [class.pi-spin]="guardando()"></i>
-            {{ guardando() ? 'Guardando...' : c.activar ? 'Confirmar reactivación' : 'Confirmar desactivación' }}
-          </button>
-
-        </div>
-
-      </div>
-
-    </div>
-
-  }
-
+  
   <!-- FILTROS -->
   <div class="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 

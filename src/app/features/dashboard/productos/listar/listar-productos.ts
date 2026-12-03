@@ -13,6 +13,7 @@ import { PaginaResponse } from '../../../../core/models/PaginaModel';
 import { consultaPaginada } from '../../compartido/listado/consulta-paginada';
 import { Paginacion } from '../../compartido/listado/paginacion';
 import { imagenProducto } from '../../../../core/services/imagen/imagen-service';
+import { Alertas } from '../../../../core/ui/alerta-modal/alertas';
 import { senalAviso } from '../../../../core/ui/avisos/avisos';
 
 const POR_PAGINA = 9;
@@ -42,11 +43,9 @@ export class CatalogoProductos {
   readonly loading = signal(false);
   readonly error = signal('');
   readonly mensaje = senalAviso();
-  /** Error de una acción (desactivar); no oculta el catálogo como el error de carga. */
-  readonly errorAccion = signal('');
   readonly busqueda = signal('');
   readonly filtroEstado = signal<FiltroEstado>('ACTIVO');
-  readonly confirmarDesactivar = signal<number | null>(null);
+  private readonly alertas = inject(Alertas);
   readonly procesando = signal<number | null>(null);
   readonly visibles = computed(() => this.resultado()?.contenido ?? []);
   readonly total = computed(() => this.resultado()?.totalElementos ?? 0);
@@ -73,19 +72,22 @@ export class CatalogoProductos {
   buscar(texto: string) { this.busqueda.set(texto); this.pagina.set(1); }
   filtrar(f: FiltroEstado) { this.filtroEstado.set(f); this.pagina.set(1); }
 
-  desactivar(p: ProductoResponse) {
+  async desactivar(p: ProductoResponse) {
     if (!this.puedeGestionar() || this.procesando()) return;
-    this.procesando.set(p.idProducto); this.mensaje.set(''); this.errorAccion.set('');
+    const ok = await this.alertas.mostrar({ titulo: '¿Desactivar el producto?', tipo: 'advertencia', textoAceptar: 'Sí, desactivar', textoCancelar: 'Cancelar',
+      mensaje: `«${p.nombre}» dejará de ofrecerse en el catálogo y en nuevos pedidos.` });
+    if (!ok) return;
+    this.procesando.set(p.idProducto); this.mensaje.set('');
     this.service.desactivar(p.idProducto).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
-        this.procesando.set(null); this.confirmarDesactivar.set(null);
+        this.procesando.set(null);
         this.recarga.next();
         this.mensaje.set(`«${p.nombre}» se desactivó: ya no aparece en el catálogo de clientes ni en nuevos pedidos.`);
       },
       error: (e: HttpErrorResponse) => {
-        this.procesando.set(null); this.confirmarDesactivar.set(null);
-        this.errorAccion.set(e.status === 403 ? 'Solo el administrador puede desactivar productos.'
-          : e.error?.message || 'No se pudo desactivar el producto. Actualiza el catálogo e inténtalo de nuevo.');
+        this.procesando.set(null);
+        void this.alertas.mostrar({ titulo: 'No se pudo desactivar', tipo: 'error', mensaje: e.status === 403 ? 'Solo el administrador puede desactivar productos.'
+          : e.error?.message || 'No se pudo desactivar el producto. Actualiza el catálogo e inténtalo de nuevo.' });
       },
     });
   }

@@ -5,7 +5,7 @@ import { Alertas, TipoAlerta } from './alertas';
 const ESTILO: Record<TipoAlerta, { icono: string; color: string }> = {
   info: { icono: 'pi pi-info-circle', color: 'bg-sky-50 text-[#0077cc]' },
   exito: { icono: 'pi pi-check-circle', color: 'bg-emerald-50 text-emerald-600' },
-  advertencia: { icono: 'pi pi-clock', color: 'bg-amber-50 text-amber-600' },
+  advertencia: { icono: 'pi pi-exclamation-triangle', color: 'bg-amber-50 text-amber-600' },
   error: { icono: 'pi pi-times-circle', color: 'bg-red-50 text-red-600' },
 };
 

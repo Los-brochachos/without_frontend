@@ -10,6 +10,7 @@ import { TrabajadorService } from '../../../../core/services/trabajador/trabajad
 import { RolTrabajador, TrabajadorResponse } from '../../../../core/models/TrabajadorModel';
 import { PaginaResponse } from '../../../../core/models/PaginaModel';
 import { consultaPaginada } from '../../compartido/listado/consulta-paginada';
+import { Alertas } from '../../../../core/ui/alerta-modal/alertas';
 import { senalAviso } from '../../../../core/ui/avisos/avisos';
 
 const POR_PAGINA = 10;
@@ -30,7 +31,7 @@ export class ListadoTrabajadores {
   readonly estado = signal('ACTIVO');
   readonly filtroRol = signal('TODOS');
   readonly pagina = signal(1);
-  readonly confirmar = signal<{ trabajador: TrabajadorResponse; activar: boolean } | null>(null);
+  private readonly alertas = inject(Alertas);
   readonly roles: RolTrabajador[] = ['ADMIN', 'ANALISTA', 'PROGRAMADOR', 'CONDUCTOR', 'TECNICO'];
   readonly total = computed(() => this.resultado()?.totalElementos ?? 0);
   readonly paginas = computed(() => Math.max(1, this.resultado()?.totalPaginas ?? 1));
@@ -44,7 +45,7 @@ export class ListadoTrabajadores {
     this.estado.set(['ACTIVO', 'INACTIVO', 'TODOS'].includes(p.get('estado') || '') ? p.get('estado')! : 'ACTIVO');
     this.filtroRol.set(this.roles.includes(p.get('rol') as RolTrabajador) ? p.get('rol')! : 'TODOS');
     const pagina = Number(p.get('pagina')); this.pagina.set(Number.isSafeInteger(pagina) && pagina > 0 ? pagina : 1);
-    if ((inject(Location).getState() as { trabajadorGuardado?: boolean }).trabajadorGuardado) this.mensaje.set('Trabajador guardado correctamente.');
+    if ((inject(Location).getState() as { trabajadorGuardado?: boolean } | null)?.trabajadorGuardado) this.mensaje.set('Trabajador guardado correctamente.');
     consultaPaginada(this.filtrosConsulta, this.recarga, f => {
       this.cargando.set(true); this.error.set('');
       return this.service.paginado(f.pagina - 1, POR_PAGINA, { q: f.q, estado: f.estado === 'TODOS' ? '' : f.estado, rol: f.rol === 'TODOS' ? '' : f.rol });
@@ -59,15 +60,29 @@ export class ListadoTrabajadores {
   filtros() { return { q: this.consulta() || null, estado: this.estado(), rol: this.filtroRol(), pagina: this.actual() }; }
   cargar() { if (!this.cargando()) this.recarga.next(); }
 
-  solicitarEstado(trabajador: TrabajadorResponse) { if (!this.guardando()) { this.confirmar.set({ trabajador, activar: trabajador.estado === 'INACTIVO' }); this.error.set(''); this.mensaje.set(''); } }
-  cambiarEstado() {
-    const c = this.confirmar(); if (!c || this.guardando()) return;
-    this.guardando.set(true);
-    (c.activar ? this.service.activar(c.trabajador.idTrabajador) : this.service.desactivar(c.trabajador.idTrabajador))
-      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-        next: row => { this.resultado.update(r => r && { ...r, contenido: r.contenido.map(t => t.idTrabajador === row.idTrabajador ? row : t) }); this.confirmar.set(null); this.guardando.set(false); this.mensaje.set(c.activar ? 'Trabajador reactivado correctamente.' : 'Trabajador y cuenta desactivados. Se conserva su historial.'); },
-        error: e => { this.guardando.set(false); this.error.set(this.errorTexto(e)); },
-      });
+  /** Pide confirmación en un modal (visible aunque el listado esté desplazado) y cambia el estado. */
+  async solicitarEstado(t: TrabajadorResponse) {
+    if (this.guardando()) return;
+    const activar = t.estado === 'INACTIVO';
+    const nombre = `${t.nombres} ${t.apellidos}`;
+    const ok = await this.alertas.mostrar(activar
+      ? { titulo: '¿Reactivar al trabajador?', tipo: 'info', textoAceptar: 'Sí, reactivar', textoCancelar: 'Cancelar', mensaje: `${nombre} (${t.rol}) podrá volver a iniciar sesión.` }
+      : { titulo: '¿Desactivar al trabajador?', tipo: 'advertencia', textoAceptar: 'Sí, desactivar', textoCancelar: 'Cancelar',
+          mensaje: `${nombre} (${t.rol}) no podrá iniciar sesión. Su historial se conserva y puedes reactivarlo después.` });
+    if (!ok) return;
+    this.guardando.set(true); this.error.set(''); this.mensaje.set('');
+    (activar ? this.service.activar(t.idTrabajador) : this.service.desactivar(t.idTrabajador)).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.guardando.set(false);
+        this.mensaje.set(activar ? `${nombre} fue reactivado.` : `${nombre} fue desactivado. Se conserva su historial.`);
+        // Se vuelve a consultar: con el filtro «Activos» el trabajador desactivado sale del listado.
+        this.recarga.next();
+      },
+      error: e => {
+        this.guardando.set(false);
+        void this.alertas.mostrar({ titulo: 'No se pudo cambiar el estado', tipo: 'error', mensaje: this.errorTexto(e) });
+      },
+    });
   }
 
   private errorTexto(e: { status: number; error?: { message?: string } }) {

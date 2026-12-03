@@ -46,70 +46,38 @@
     </button>
   </header>
 
-  <!-- Resumen general -->
-  <section class="flex flex-col gap-5 border-t border-slate-200 pt-6" aria-labelledby="resumen-title">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <h2 id="resumen-title" class="text-lg font-semibold text-slate-800">
-        Resumen general
-      </h2>
+  <!-- Cuatro cuadrantes: resumen · analítica · requiere atención · registros por módulo (en pantallas chicas, uno debajo del otro) -->
+  <div [class]="'grid min-w-0 gap-5 border-t border-slate-200 pt-6 xl:grid-cols-2 ' + (pocos() ? 'xl:grid-rows-[auto_1fr]' : '')">
 
-      <span class="text-xs text-slate-500">
-        Información disponible
-      </span>
-    </div>
+    <section class="order-1 flex min-w-0 flex-col gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm" aria-labelledby="resumen-title">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="resumen-title" class="text-base font-bold text-[#002d54]">Resumen general</h2>
+        <span class="text-xs text-slate-500">Información disponible</span>
+      </div>
 
-    <!-- Tarjetas de información -->
-    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-      @for (section of sections(); track section.key) {
-        <a [routerLink]="['/dashboard', section.key]" class="group flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#002d54]/40 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#002d54]">
-
-          <div class="flex items-center justify-between">
-            <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-[#002d54]/5 text-[#002d54] transition-colors group-hover:bg-[#002d54]/10">
-              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="m12 3 9 5-9 5-9-5 9-5Z" />
-                <path d="m3 12 9 5 9-5" />
-                <path d="m3 16 9 5 9-5" />
-              </svg>
-            </div>
-
-            <svg class="h-5 w-5 text-slate-400 transition-colors group-hover:text-[#002d54]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M7 17 17 7M7 7h10v10" />
-            </svg>
-          </div>
-
-          <div class="mt-5 flex flex-1 flex-col">
-            <span class="text-sm font-medium text-slate-600">
-              {{ section.title }}
+      <div [class]="'grid auto-rows-fr grid-cols-2 gap-3 ' + (pocos() ? '' : 'flex-1')">
+        @for (section of sections(); track section.key) {
+          <a [routerLink]="['/dashboard', section.key]" class="group flex min-w-0 items-center gap-3 rounded-lg border border-slate-200 p-3 transition-colors hover:bg-slate-50 sm:gap-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0077cc]">
+            <span class="flex h-9 w-9 shrink-0 items-center sm:h-11 sm:w-11 justify-center rounded-lg bg-sky-50 text-[#0077cc]"><i [class]="section.icono + ' text-lg'" aria-hidden="true"></i></span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-xs font-medium leading-tight sm:text-sm text-slate-600">{{ section.title }}</span>
+              <span class="mt-0.5 block min-h-8" aria-live="polite">
+                @if (section.loading) {
+                  <span class="block h-7 w-14 animate-pulse rounded-md bg-slate-100" role="status" aria-label="Cargando registros"></span>
+                } @else {
+                  <span class="text-2xl font-bold tabular-nums tracking-tight text-[#002d54]">{{ section.error ? '—' : section.count }}</span>
+                }
+              </span>
+              @if (section.error) { <span class="block text-xs text-red-600">{{ section.error }}</span> }
             </span>
+            <span class="hidden shrink-0 sm:inline"><i class="pi pi-arrow-right text-xs text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-[#0077cc]" aria-hidden="true"></i></span>
+          </a>
+        }
+      </div>
+    </section>
 
-            <div class="mt-2 min-h-10" aria-live="polite">
-              @if (section.loading) {
-                <div class="h-9 w-16 animate-pulse rounded-md bg-slate-100" role="status" aria-label="Cargando registros"></div>
-              } @else {
-                <span class="text-4xl font-bold tracking-tight text-[#002d54]">
-                  {{ section.error ? '—' : section.count }}
-                </span>
-              }
-            </div>
-
-            <span class="mt-2 text-xs leading-relaxed" [class.text-red-600]="section.error" [class.text-slate-500]="!section.error">
-              {{ section.error || 'Registros disponibles' }}
-            </span>
-          </div>
-
-          <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
-            <span class="text-xs font-semibold text-[#002d54]">
-              Ver listado
-            </span>
-
-            <svg class="h-4 w-4 text-[#002d54] transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14m-7-7 7 7-7 7" />
-            </svg>
-          </div>
-
-        </a>
-      }
-    </div>
-  </section>
+    <app-requiere-atencion [secciones]="sections()" />
+    <app-analitica-general [pocos]="pocos()" [secciones]="sections()" [rol]="usuario()?.rol" />
+  </div>
 
 </section>

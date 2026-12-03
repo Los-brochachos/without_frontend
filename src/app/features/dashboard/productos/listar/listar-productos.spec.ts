@@ -3,7 +3,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Alertas } from '../../../../core/ui/alerta-modal/alertas';
 import { Auth } from '../../../../core/auth/auth';
 import { imagenProducto } from '../../../../core/services/imagen/imagen-service';
 import { CatalogoProductos } from './listar-productos';
@@ -48,7 +49,8 @@ describe('Catálogo de productos (cliente y programador)', () => {
 
   it('ADMIN desactiva un producto (DELETE) y recarga el listado', async () => {
     const { c, http } = await setupAdmin();
-    c.desactivar(c.visibles()[0]);
+    vi.spyOn(TestBed.inject(Alertas), 'mostrar').mockResolvedValue(true);
+    await c.desactivar(c.visibles()[0]);
     http.expectOne(r => r.method === 'DELETE' && r.url.endsWith('/productos/1')).flush(null);
     http.expectOne(r => r.url.includes('/productos/paginado')).flush(pagina([]));
     expect(c.visibles()).toHaveLength(0);

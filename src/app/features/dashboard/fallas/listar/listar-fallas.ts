@@ -1,4 +1,5 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { Alertas } from '../../../../core/ui/alerta-modal/alertas';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { InputTextModule } from 'primeng/inputtext';
@@ -11,6 +12,7 @@ import { Paginacion } from '../../compartido/listado/paginacion';
 /** Fallas reportadas en las cisternas (ADMIN, ANALISTA y TÉCNICO). GET /fallas. */
 @Component({ selector: 'app-listar-fallas', imports: [RouterLink, InputTextModule, FechaPipe, Paginacion], templateUrl: './listar-fallas.html' })
 export class ListarFallas extends ListadoBase<FallaResponse> {
+  private readonly alertas = inject(Alertas);
   readonly estados = ['PENDIENTE', 'EN_REPARACION', 'RESUELTA'];
   /** Cuántas fallas hay en cada estado (tarjetas del encabezado). */
   private readonly conteo = signal<Record<string, number>>({});
@@ -38,7 +40,7 @@ export class ListarFallas extends ListadoBase<FallaResponse> {
     this.procesando.set(f.idFalla); this.aviso.set('');
     this.api.patch<FallaResponse>('fallas/estado', { idFalla: f.idFalla, estado: siguiente }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => { this.procesando.set(null); this.aviso.set(`Falla #${f.idFalla} actualizada a ${this.texto(siguiente)}.`); this.actualizar(); },
-      error: e => { this.procesando.set(null); this.aviso.set(''); alert(e.status === 400 ? (e.error?.message || 'No se pudo cambiar el estado.') : 'No se pudo cambiar el estado de la falla. Actualiza el listado e inténtalo de nuevo.'); },
+      error: e => { this.procesando.set(null); this.aviso.set(''); void this.alertas.mostrar({ titulo: 'No se pudo cambiar el estado', tipo: 'error', mensaje: e.status === 400 ? (e.error?.message || 'No se pudo cambiar el estado.') : 'No se pudo cambiar el estado de la falla. Actualiza el listado e inténtalo de nuevo.' }); },
     });
   }
 

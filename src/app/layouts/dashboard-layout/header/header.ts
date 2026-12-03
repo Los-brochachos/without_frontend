@@ -10,13 +10,14 @@ import { Router, RouterLink } from '@angular/router';
 import { MenuItem } from 'primeng/api';
 import { MenuModule } from 'primeng/menu';
 import { RippleModule } from 'primeng/ripple';
+import { Notificaciones } from './notificaciones';
 import { Auth } from '../../../core/auth/auth';
 import { PortalPreferencias } from '../../../core/services/portal-preferencias';
-import { urlImagen } from '../../../core/services/imagen/imagen-service';
+import { FotoUsuario } from '../../../core/ui/foto-usuario';
 
 @Component({
   selector: 'app-header',
-  imports: [MenuModule, RouterLink, RippleModule],
+  imports: [MenuModule, RouterLink, RippleModule, Notificaciones, FotoUsuario],
   templateUrl: './header.html',
   encapsulation: ViewEncapsulation.None,
   styles: `
@@ -87,7 +88,6 @@ export class Header {
   readonly preferencias = inject(PortalPreferencias);
 
   readonly usuario = this.auth.usuario;
-  readonly urlImagen = urlImagen;
 
   readonly items = computed<MenuItem[]>(() => {
 

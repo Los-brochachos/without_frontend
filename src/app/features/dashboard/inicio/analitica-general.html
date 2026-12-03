@@ -1,0 +1,60 @@
+@if (cargando() && !modulo()) {
+  <div class="order-2 h-72 animate-pulse rounded-xl border border-slate-200 bg-white" role="status" aria-label="Cargando gráficos"></div>
+}
+
+@if (modulo(); as m) {
+  <section aria-labelledby="analitica-general-title" [class.xl:row-span-2]="pocos()" class="order-2 flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 id="analitica-general-title" class="text-base font-bold text-[#002d54]">Analítica general</h2>
+      @if (enlace(); as ruta) {
+        <a [routerLink]="ruta" class="text-xs font-semibold text-[#0077cc] hover:underline">Ver analítica completa<i class="pi pi-arrow-right ml-1.5 text-[10px]" aria-hidden="true"></i></a>
+      }
+    </div>
+    @if (modulos().length > 1) {
+      <div class="mb-5 mt-4 flex flex-wrap gap-2" role="group" aria-label="Módulo del gráfico">
+        @for (s of modulos(); track s.key) {
+          <button type="button" (click)="elegir(s.key)" [attr.aria-pressed]="m.key === s.key"
+            [class]="'rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors ' + (m.key === s.key ? 'border-[#002d54] bg-[#002d54] text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50')">
+            {{ s.menu }}
+          </button>
+        }
+      </div>
+    }
+
+    <h3 class="text-sm font-bold text-[#002d54]">{{ m.menu }} por mes</h3>
+    <p class="mb-3 text-xs text-slate-500">Últimos 6 meses; el actual sigue en curso.</p>
+    <app-grafico [config]="config()" [alto]="190" [descripcion]="descripcion()" />
+
+    @if (estados().length) {
+      <h3 class="mt-6 border-t border-slate-100 pt-5 text-sm font-bold text-[#002d54]">{{ m.menu }} por estado</h3>
+      <p class="mb-4 text-xs text-slate-500">Todos los registros.</p>
+      <ul [class]="'flex flex-col gap-3 ' + (pocos() ? '' : 'flex-1 justify-between')">
+        @for (e of estados(); track e.nombre) {
+          <li>
+            <div class="mb-1 flex items-baseline justify-between gap-2 text-xs">
+              <span class="font-semibold text-slate-700">{{ e.nombre }}</span>
+              <span class="tabular-nums text-slate-500"><strong class="text-[#002d54]">{{ e.total }}</strong> · {{ numero(e.porcentaje, 0) }} %</span>
+            </div>
+            <div class="h-2.5 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full" [style.width.%]="e.porcentaje" [style.background]="p().serie1"></div></div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}
+
+@if (barras().length && !pocos()) {
+  <article class="order-4 flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <h2 class="text-base font-bold text-[#002d54]">Registros por módulo</h2>
+    <p class="mb-4 text-xs text-slate-500">Las cantidades del resumen, de mayor a menor.</p>
+    <ul class="flex flex-1 flex-col justify-between gap-2.5">
+      @for (b of barras(); track b.key) {
+        <li class="grid grid-cols-[7.5rem_minmax(0,1fr)_2.5rem] items-center gap-3 text-xs">
+          <span class="truncate font-semibold text-slate-700">{{ b.nombre }}</span>
+          <span class="h-2.5 overflow-hidden rounded-full bg-slate-100"><span class="block h-full rounded-full" [style.width.%]="b.ancho" [style.background]="p().serie1"></span></span>
+          <strong class="text-right tabular-nums text-[#002d54]">{{ b.total }}</strong>
+        </li>
+      }
+    </ul>
+  </article>
+}

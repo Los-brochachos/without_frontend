@@ -26,7 +26,7 @@ describe('Resumen del dashboard por rol', () => {
       expect(requests.map(r => r.request.url.split('/api/v1/')[1])).toEqual(paths);
       requests.forEach(r => { expect(r.request.headers.get('Authorization')).toBe('Bearer test-token'); r.flush([]); });
       fixture.detectChanges();
-      const links = Array.from(fixture.nativeElement.querySelectorAll('a')) as HTMLAnchorElement[];
+      const links = Array.from(fixture.nativeElement.querySelectorAll('[aria-labelledby="resumen-title"] a')) as HTMLAnchorElement[];
       expect(links.length).toBe(paths.length);
       expect(links.every(link => link.getAttribute('href')?.startsWith('/dashboard/'))).toBe(true);
       expect(fixture.nativeElement.querySelector('table')).toBeNull();

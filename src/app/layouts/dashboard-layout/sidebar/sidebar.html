@@ -9,11 +9,13 @@
       <!-- LOGO O ICONO PREDETERMINADO -->
       <div class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white shadow-sm">
 
+        <app-foto-usuario>
         @if (empresaLogo()) {
           <img [src]="empresaLogo()" alt="Logo de la empresa" class="h-full w-full object-contain p-1" (error)="logoError.set(true)" />
         } @else {
           <i [class]="(isClient() ? 'pi pi-building' : 'pi pi-user') + ' text-xl text-[#0c4d85]'" aria-hidden="true"></i>
         }
+        </app-foto-usuario>
 
       </div>
 

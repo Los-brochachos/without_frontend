@@ -164,10 +164,7 @@
       </div>
     }
 
-    @if (errorAccion()) {
-      <p role="alert" class="flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800"><i class="pi pi-exclamation-triangle"></i>{{ errorAccion() }}</p>
-    }
-
+    
     <!-- PRODUCTOS -->
     <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
 
@@ -275,28 +272,16 @@
 
               <!-- ACCIONES DE ADMINISTRACIÓN -->
               @if (puedeGestionar()) {
-                @if (confirmarDesactivar() === p.idProducto) {
-                  <div class="mt-4 rounded-xl border border-red-200 bg-red-50 p-3" role="group" [attr.aria-label]="'Confirmar desactivar ' + p.nombre">
-                    <p class="text-xs text-red-800">¿Desactivar <strong>{{ p.nombre }}</strong>? Dejará de ofrecerse en nuevos pedidos.</p>
-                    <div class="mt-3 flex gap-2">
-                      <button type="button" (click)="desactivar(p)" [disabled]="procesando() !== null" class="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-red-700 px-3 py-2 text-xs font-bold text-white hover:bg-red-800 disabled:opacity-50">
-                        <i [class]="procesando() === p.idProducto ? 'pi pi-spin pi-spinner' : 'pi pi-check'"></i>Sí, desactivar
-                      </button>
-                      <button type="button" (click)="confirmarDesactivar.set(null)" [disabled]="procesando() !== null" class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">Cancelar</button>
-                    </div>
-                  </div>
-                } @else {
-                  <div class="mt-4 flex gap-2">
+                <div class="mt-4 flex gap-2">
                     <a [routerLink]="['/dashboard/productos', p.idProducto, 'editar']" class="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-sky-50 px-3 py-2.5 text-xs font-bold text-[#0077cc] hover:bg-sky-100">
                       <i class="pi pi-pencil"></i>Editar
                     </a>
                     @if (p.estado === 'ACTIVO') {
-                      <button type="button" (click)="confirmarDesactivar.set(p.idProducto)" class="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-red-50 px-3 py-2.5 text-xs font-bold text-red-700 hover:bg-red-100">
+                      <button type="button" (click)="desactivar(p)" [disabled]="procesando() !== null" class="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-red-50 px-3 py-2.5 text-xs font-bold text-red-700 hover:bg-red-100">
                         <i class="pi pi-ban"></i>Desactivar
                       </button>
                     }
                   </div>
-                }
               }
 
             </div>

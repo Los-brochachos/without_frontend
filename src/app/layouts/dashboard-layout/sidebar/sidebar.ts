@@ -11,6 +11,7 @@ import { IsActiveMatchOptions, Router, NavigationEnd, RouterLink, RouterLinkActi
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, combineLatest, filter, map, of, startWith, switchMap } from 'rxjs';
 import { InputTextModule } from 'primeng/inputtext';
+import { FotoUsuario } from '../../../core/ui/foto-usuario';
 import { Auth } from '../../../core/auth/auth';
 import { ClienteService } from '../../../core/services/cliente/cliente-service';
 import { ApiService } from '../../../core/services/api.service';
@@ -21,7 +22,7 @@ export interface SeccionMenu { key: string; title: string; route: string; icono:
 
 @Component({
   selector: 'app-sidebar',
-  imports: [RouterLink, RouterLinkActive, InputTextModule],
+  imports: [RouterLink, RouterLinkActive, InputTextModule, FotoUsuario],
   templateUrl: './sidebar.html',
   encapsulation: ViewEncapsulation.None,
   styles: `
