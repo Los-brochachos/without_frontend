@@ -186,7 +186,7 @@
                 @if (producto(linea.controls.idProducto.value); as prod) {
                   <div class="flex flex-wrap gap-x-6 gap-y-3 border-t border-slate-200/70 bg-white px-5 py-4 text-xs text-slate-600">
                     <span class="inline-flex items-center gap-2"><i class="pi pi-box text-[#0077cc]"></i>Unidad: <strong class="text-slate-800">{{ prod.unidadMedida }}</strong></span>
-                    <span class="inline-flex items-center gap-2"><i class="pi pi-tag text-[#0077cc]"></i>Precio unitario: <strong class="text-slate-800">{{ prod.precioUnitario | number:'1.2-2' }}</strong></span>
+                    <span class="inline-flex items-center gap-2"><i class="pi pi-tag text-[#0077cc]"></i>Precio unitario: <strong class="text-slate-800">S/&nbsp;{{ prod.precioUnitario | number:'1.2-2' }}</strong></span>
                     <span class="inline-flex items-center gap-2"><i class="pi pi-info-circle text-[#0077cc]"></i>Gas: <strong class="text-slate-800">{{ prod.tipoGas }}</strong></span>
                   </div>
                 }
@@ -223,14 +223,14 @@
                   <p class="wrap-break-word font-semibold text-slate-800">{{ l.producto?.nombre }}</p>
                   <p class="mt-1 text-xs text-slate-500">{{ l.cantidad > 0 ? l.cantidad : 0 }} {{ l.producto?.unidadMedida }}</p>
                 </div>
-                <span class="shrink-0 font-bold text-[#002d54]">{{ l.importe | number:'1.2-2' }}</span>
+                <span class="shrink-0 font-bold text-[#002d54]">S/&nbsp;{{ l.importe | number:'1.2-2' }}</span>
               </div>
             }
           </div>
 
           <div class="rounded-xl bg-[#002d54] px-5 py-5 text-white">
             <p class="text-xs font-medium text-blue-100">Importe total estimado</p>
-            <p class="mt-2 break-all text-3xl font-bold tracking-tight">{{ totalEstimado() | number:'1.2-2' }}</p>
+            <p class="mt-2 break-all text-3xl font-bold tracking-tight">S/&nbsp;{{ totalEstimado() | number:'1.2-2' }}</p>
           </div>
 
           @if (editable()) {
